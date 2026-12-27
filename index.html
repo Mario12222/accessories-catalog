@@ -465,9 +465,31 @@ const PHONE = "97250XXXXXXX";
 // يمكنك تعديل المنتجات وإضافة منتجات جديدة هنا
 // لتغيير الصورة: ضع رابط صورة أو مسار ملف محلي.
 
-const productsData = [
+let productsData = [];
 
-  {
+const API_URL = "https://accessories-store-api.accessoriesstore.workers.dev";
+
+async function loadProducts() {
+  try {
+    const response = await fetch(`${API_URL}/api/products`);
+
+    if (!response.ok) {
+      throw new Error("فشل تحميل المنتجات");
+    }
+
+    const data = await response.json();
+
+    productsData = data.products || [];
+
+    renderProducts();
+
+  } catch (error) {
+    console.error(error);
+
+    productsContainer.innerHTML =
+      '<div class="empty">تعذر تحميل المنتجات حالياً.</div>';
+  }
+}
     id: 1,
     name: "حامل هاتف للسكوتر",
     category: "scooter",
@@ -674,7 +696,7 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
 });
 
 // تشغيل الموقع
-renderProducts();
+loadProducts();
 
 </script>
 
