@@ -1,3 +1,6 @@
+from pathlib import Path
+p=Path('/mnt/data/Pasted markdown.md')
+print(p.read_text())
 ```html
 
 <!DOCTYPE html>
@@ -682,3 +685,217 @@ renderProducts();
 </html>
 
 ```
+from pathlib import Path
+
+src = Path('/mnt/data/Pasted markdown.md').read_text()
+html = src.strip()
+# Insert profile styles before responsive rules
+style_insert = r'''
+/* USER PROFILE */
+.account-section {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 24px;
+  margin: 30px auto;
+}
+.account-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.account-head h2 { font-size: 22px; }
+.account-summary { color: var(--muted); font-size: 14px; }
+.account-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.account-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.account-form input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  outline: none;
+}
+.account-form input:focus { border-color: var(--green); }
+.account-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.account-btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 20px;
+  background: var(--green);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+}
+.account-btn.secondary { background: #e9eef3; color: var(--text); }
+.account-btn:disabled { opacity: .55; cursor: not-allowed; }
+.account-message { margin-top: 10px; font-size: 13px; color: var(--green); }
+.account-note { margin-top: 12px; color: var(--muted); font-size: 12px; }
+@media(max-width: 600px) {
+  .account-form { grid-template-columns: 1fr; }
+}
+'''
+html = html.replace('@media(max-width: 750px) {', style_insert + '\n@media(max-width: 750px) {', 1)
+
+# Add account section before payment
+section = r'''
+<!-- USER ACCOUNT -->
+<section class="container account-section" id="account">
+  <div class="account-head">
+    <div>
+      <h2>👤 حساب المستخدم</h2>
+      <p class="account-summary" id="accountSummary">أدخل بريدك الإلكتروني ورقم هاتفك لحفظ بياناتك على هذا الجهاز.</p>
+    </div>
+  </div>
+
+  <form id="accountForm" class="account-form">
+    <label>
+      البريد الإلكتروني
+      <input id="userEmail" type="email" autocomplete="email"
+             placeholder="name@example.com" required maxlength="254">
+    </label>
+    <label>
+      رقم الهاتف
+      <input id="userPhone" type="tel" autocomplete="tel"
+             placeholder="+972 50 000 0000" required maxlength="25">
+    </label>
+    <div class="account-actions" style="grid-column: 1 / -1">
+      <button class="account-btn" id="saveProfileBtn" type="submit">حفظ بياناتي</button>
+      <button class="account-btn secondary" id="editProfileBtn" type="button" hidden>تعديل البيانات</button>
+      <button class="account-btn secondary" id="cancelEditBtn" type="button" hidden>إلغاء</button>
+    </div>
+  </form>
+  <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+  <p class="account-note">
+    ملاحظة: في هذه النسخة تُحفظ البيانات في المتصفح الحالي فقط باستخدام التخزين المحلي.
+    لن تظهر تلقائياً على جهاز آخر، ولا تُرسل إلى صاحب المتجر.
+  </p>
+</section>
+
+'''
+html = html.replace('<!-- PAYMENT AND PICKUP -->', section + '<!-- PAYMENT AND PICKUP -->', 1)
+
+# Add account JS before // تشغيل الموقع
+js = r'''
+/* ==========================
+   حساب المستخدم وحفظ بياناته
+   التخزين هنا محلي على نفس المتصفح فقط
+========================== */
+
+const PROFILE_STORAGE_KEY = "accessories_store_user_profile_v1";
+const accountForm = document.getElementById("accountForm");
+const userEmailInput = document.getElementById("userEmail");
+const userPhoneInput = document.getElementById("userPhone");
+const accountSummary = document.getElementById("accountSummary");
+const accountMessage = document.getElementById("accountMessage");
+const saveProfileBtn = document.getElementById("saveProfileBtn");
+const editProfileBtn = document.getElementById("editProfileBtn");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+let savedProfile = null;
+let profileEditMode = true;
+
+function readSavedProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (error) {
+    console.warn("تعذر قراءة بيانات الحساب المحفوظة", error);
+    return null;
+  }
+}
+
+function setProfileFormDisabled(disabled) {
+  userEmailInput.disabled = disabled;
+  userPhoneInput.disabled = disabled;
+  saveProfileBtn.hidden = disabled;
+  editProfileBtn.hidden = !disabled;
+  cancelEditBtn.hidden = disabled || !savedProfile;
+}
+
+function showProfile(profile) {
+  userEmailInput.value = profile?.email || "";
+  userPhoneInput.value = profile?.phone || "";
+  accountSummary.textContent = profile
+    ? "بيانات حسابك محفوظة على هذا المتصفح."
+    : "أدخل بريدك الإلكتروني ورقم هاتفك لحفظ بياناتك على هذا الجهاز.";
+  setProfileFormDisabled(Boolean(profile));
+}
+
+accountForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const email = userEmailInput.value.trim().toLowerCase();
+  const phone = userPhoneInput.value.trim();
+
+  if (!userEmailInput.checkValidity()) {
+    userEmailInput.reportValidity();
+    return;
+  }
+
+  if (phone.length < 7) {
+    accountMessage.textContent = "يرجى إدخال رقم هاتف صحيح.";
+    userPhoneInput.focus();
+    return;
+  }
+
+  const profile = {
+    email,
+    phone,
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    savedProfile = profile;
+    showProfile(savedProfile);
+    accountMessage.textContent = "تم حفظ بياناتك بنجاح على هذا الجهاز ✓";
+  } catch (error) {
+    accountMessage.textContent = "تعذر الحفظ. قد تكون مساحة التخزين في المتصفح غير متاحة.";
+  }
+});
+
+editProfileBtn.addEventListener("click", () => {
+  profileEditMode = true;
+  setProfileFormDisabled(false);
+  accountMessage.textContent = "يمكنك الآن تعديل البريد الإلكتروني ورقم الهاتف.";
+  userEmailInput.focus();
+});
+
+cancelEditBtn.addEventListener("click", () => {
+  showProfile(savedProfile);
+  accountMessage.textContent = "تم إلغاء التعديلات.";
+});
+
+savedProfile = readSavedProfile();
+showProfile(savedProfile);
+
+'''
+html = html.replace('// تشغيل الموقع', js + '\n// تشغيل الموقع', 1)
+
+# Ensure output is a clean HTML file, removing markdown fences from pasted source
+html = html.replace('```html\n', '', 1)
+if html.endswith('```'):
+    html = html[:-3].rstrip()
+
+out = Path('/mnt/data/accessories-store-cloudflare.html')
+out.write_text(html, encoding='utf-8')
+print(f"تم إنشاء الملف: {out} ({out.stat().st_size} bytes)")
