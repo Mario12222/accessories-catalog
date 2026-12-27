@@ -1,12 +1,24 @@
 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منتجي | اكتشف الفرق</title>
+<meta name="theme-color" content="#101827">
+<title>ACCESSORIES STORE | كتالوج المنتجات</title>
 
 <style>
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --dark: #101827;
+  --green: #16a078;
+  --text: #202b3c;
+  --muted: #778397;
+  --border: #e7ebf0;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -15,149 +27,329 @@
 
 body {
   font-family: Arial, sans-serif;
-  background: #faf8f4;
-  color: #252525;
-  line-height: 1.8;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
 }
 
+.container {
+  width: min(1150px, 92%);
+  margin: auto;
+}
+
+/* HEADER */
+
 header {
-  padding: 20px 8%;
+  background: var(--dark);
+  color: white;
+  padding: 28px 0;
+}
+
+.header-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: white;
+  gap: 20px;
 }
 
 .logo {
   font-size: 25px;
-  font-weight: bold;
-  color: #245c49;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
-header a {
-  text-decoration: none;
-  color: #245c49;
+.logo span {
+  color: #35d6a4;
 }
+
+.header-note {
+  color: #c1ccda;
+  font-size: 13px;
+}
+
+/* HERO */
 
 .hero {
-  padding: 75px 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-  min-height: 500px;
-}
-
-.hero-content {
-  flex: 1;
+  background: linear-gradient(135deg, #17243a, #263c53);
+  color: white;
+  padding: 55px 25px;
+  text-align: center;
+  border-radius: 0 0 25px 25px;
 }
 
 .hero h1 {
-  font-size: 48px;
-  line-height: 1.4;
-  margin-bottom: 20px;
-}
-
-.hero h1 span {
-  color: #28765a;
-}
-
-.hero p {
-  font-size: 18px;
-  color: #666;
-  margin-bottom: 25px;
-}
-
-.product-image {
-  flex: 1;
-  text-align: center;
-}
-
-.product-image img {
-  width: 100%;
-  max-width: 420px;
-  border-radius: 20px;
-}
-
-.btn {
-  display: inline-block;
-  background: #28765a;
-  color: white;
-  padding: 13px 32px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.btn:hover {
-  background: #194b38;
-}
-
-.features {
-  padding: 65px 8%;
-  text-align: center;
-  background: white;
-}
-
-.features h2 {
-  font-size: 32px;
-  margin-bottom: 35px;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.card {
-  padding: 25px;
-  background: #faf8f4;
-  border-radius: 12px;
-}
-
-.card h3 {
-  color: #28765a;
+  font-size: clamp(26px, 4vw, 38px);
   margin-bottom: 10px;
 }
 
-.order {
-  padding: 65px 20px;
-  text-align: center;
+.hero p {
+  color: #cbd5e1;
 }
 
-.order h2 {
-  font-size: 32px;
-  margin-bottom: 12px;
+/* CATALOG */
+
+.catalog {
+  padding: 40px 0;
+}
+
+.section-title {
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+  justify-content: space-between;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  border: 1px solid var(--border);
+  background: white;
+  padding: 10px 17px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+  transition: .2s;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+
+.search {
+  border: 1px solid var(--border);
+  background: white;
+  padding: 11px 16px;
+  border-radius: 12px;
+  min-width: 220px;
+  outline: none;
+  font-size: 14px;
+}
+
+.search:focus {
+  border-color: var(--green);
+}
+
+/* PRODUCTS */
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.product {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.product:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px #17243a12;
+}
+
+.product-img {
+  width: 100%;
+  height: 225px;
+  object-fit: cover;
+  background: #e9edf2;
+}
+
+.product-content {
+  padding: 17px;
+}
+
+.product-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.product h3 {
+  font-size: 17px;
+}
+
+.status {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.available {
+  background: #e0f8ed;
+  color: #13865b;
+}
+
+.sold {
+  background: #ffe8e8;
+  color: #c03939;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 27px;
 }
 
 .price {
-  font-size: 34px;
-  font-weight: bold;
-  color: #28765a;
-  margin: 15px;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--green);
+  margin: 12px 0;
 }
 
-footer {
-  background: #245c49;
+.order-btn {
+  display: block;
+  width: 100%;
+  border: none;
+  background: #159c73;
   color: white;
+  padding: 12px;
+  border-radius: 9px;
+  text-decoration: none;
   text-align: center;
-  padding: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.order-btn:hover {
+  background: #107c5b;
+}
+
+.order-btn:disabled {
+  background: #aab3bf;
+  cursor: not-allowed;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--muted);
+  padding: 45px;
+}
+
+/* PAYMENT */
+
+.payment {
+  background: white;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  margin: 15px 0 40px;
+}
+
+.payment h2 {
+  margin-bottom: 15px;
+}
+
+.payment-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.payment-item {
+  background: #f5f8fa;
+  padding: 17px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+/* FOOTER */
+
+footer {
+  background: var(--dark);
+  color: white;
+  padding: 35px 0;
+  text-align: center;
+}
+
+footer p {
+  color: #b6c2d1;
+  font-size: 13px;
+  margin: 8px 0 17px;
+}
+
+.copy-btn {
+  background: #263b50;
+  color: white;
+  border: 1px solid #42566a;
+  border-radius: 9px;
+  padding: 11px 22px;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: var(--green);
 }
 
 @media(max-width: 750px) {
-  .hero {
+  .products {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+  }
+
+  .product-img {
+    height: 170px;
+  }
+
+  .product-content {
+    padding: 12px;
+  }
+
+  .product h3 {
+    font-size: 14px;
+  }
+
+  .price {
+    font-size: 20px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .header-content {
     flex-direction: column;
     text-align: center;
-    padding: 45px 6%;
   }
 
-  .hero h1 {
-    font-size: 34px;
-  }
-
-  .cards {
+  .payment-list {
     grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width: 390px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+
+  .product-img {
+    height: 220px;
   }
 }
 </style>
@@ -165,70 +357,326 @@ footer {
 
 <body>
 
+<!-- HEADER -->
+
 <header>
-  <div class="logo">منتجي</div>
-  <a href="#order">اطلب الآن</a>
+  <div class="container header-content">
+    <div class="logo">ACCESSORIES <span>STORE</span></div>
+    <div class="header-note">
+      📍 استلام شخصي في منطقتي فقط، لا يوجد توصيل بعيد
+    </div>
+  </div>
 </header>
 
+<!-- HERO -->
+
 <section class="hero">
-
-  <div class="hero-content">
-    <h1>اكتشف <span>الجودة</span> بطريقة مختلفة</h1>
-
-    <p>
-      نقدم لك منتجاً صُمم بعناية ليلبي احتياجاتك.
-      جودة مميزة وتجربة تستحقها.
-    </p>
-
-    <a href="#order" class="btn">اكتشف المنتج</a>
-  </div>
-
-  <div class="product-image">
-    <img
-      src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=700"
-      alt="صورة المنتج">
-  </div>
-
-</section>
-
-<section class="features">
-  <h2>لماذا تختار منتجنا؟</h2>
-
-  <div class="cards">
-    <div class="card">
-      <h3>جودة مميزة</h3>
-      <p>اهتمام بالتفاصيل وجودة المنتج.</p>
-    </div>
-
-    <div class="card">
-      <h3>تصميم أنيق</h3>
-      <p>تجربة استخدام سهلة وعصرية.</p>
-    </div>
-
-    <div class="card">
-      <h3>خدمة مميزة</h3>
-      <p>نحن نهتم بتجربتك ورضاك.</p>
-    </div>
+  <div class="container">
+    <h1>اكتشف منتجاتنا المميزة ✨</h1>
+    <p>إكسسوارات مختارة بعناية، بأسعار مناسبة وتواصل مباشر.</p>
   </div>
 </section>
 
-<section class="order" id="order">
-  <h2>احصل على منتجك الآن</h2>
-  <p>اطلب بسهولة عبر واتساب</p>
+<!-- CATALOG -->
 
-  <div class="price">49$</div>
+<main class="container catalog">
 
-  <a
-    class="btn"
-    href="https://wa.me/972500000000?text=مرحبا،%20أريد%20طلب%20المنتج"
-    target="_blank">
-    اطلب عبر واتساب
-  </a>
+  <h2 class="section-title">🛍️ كتالوج المنتجات</h2>
+
+  <div class="toolbar">
+
+    <div class="filters">
+      <button class="filter-btn active" data-category="all">الكل</button>
+      <button class="filter-btn" data-category="scooter">إكسسوارات سكوتر</button>
+      <button class="filter-btn" data-category="office">أجهزة ومكتب</button>
+    </div>
+
+    <input
+      class="search"
+      type="search"
+      id="search"
+      placeholder="ابحث عن منتج..."
+      aria-label="البحث عن منتج">
+
+  </div>
+
+  <div class="products" id="products"></div>
+
+</main>
+
+<!-- PAYMENT AND PICKUP -->
+
+<section class="container payment">
+  <h2>💳 الدفع والاستلام</h2>
+
+  <div class="payment-list">
+    <div class="payment-item">
+      <strong>💵 الدفع نقداً</strong>
+      <p>يمكنك الدفع كاش عند الاستلام الشخصي.</p>
+    </div>
+
+    <div class="payment-item">
+      <strong>🏦 التحويل المالي</strong>
+      <p>يمكن الاتفاق على تحويل واضح بعد تأكيد الطلب.</p>
+    </div>
+
+    <div class="payment-item">
+      <strong>📍 الاستلام الشخصي</strong>
+      <p>يتم تحديد مكان الاستلام بعد التواصل والتأكيد.</p>
+    </div>
+
+    <div class="payment-item">
+      <strong>🔒 خصوصية الدفع</strong>
+      <p>لا يوجد إدخال بطاقات Visa أو بوابة دفع داخل الموقع.</p>
+    </div>
+  </div>
 </section>
+
+<!-- FOOTER -->
 
 <footer>
-  جميع الحقوق محفوظة © 2026 - منتجي
+  <div class="container">
+    <h3>ACCESSORIES STORE</h3>
+
+    <p>
+      نحترم خصوصيتك. لا ننشر عنواناً دقيقاً على الموقع.
+      يتم الاتفاق على مكان الاستلام بشكل خاص.
+    </p>
+
+    <button class="copy-btn" id="copyBtn">
+      📋 نسخ رقم التواصل
+    </button>
+
+    <p id="copyMessage" aria-live="polite"></p>
+
+    <p>© 2026 جميع الحقوق محفوظة</p>
+  </div>
 </footer>
+
+<script>
+
+/* ==========================
+   إعدادات المتجر
+========================== */
+
+// ضع رقمك مع رمز الدولة دون +
+const PHONE = "97250XXXXXXX";
+
+// يمكنك تعديل المنتجات وإضافة منتجات جديدة هنا
+// لتغيير الصورة: ضع رابط صورة أو مسار ملف محلي.
+
+const productsData = [
+
+  {
+    id: 1,
+    name: "حامل هاتف للسكوتر",
+    category: "scooter",
+    price: 65,
+    status: "available",
+    description: "حامل ثابت وسهل الاستخدام.",
+    image: "images/phone-holder.jpg"
+  },
+
+  {
+    id: 2,
+    name: "مصباح LED للسكوتر",
+    category: "scooter",
+    price: 45,
+    status: "available",
+    description: "إضاءة قوية وعملية.",
+    image: "images/led-light.jpg"
+  },
+
+  {
+    id: 3,
+    name: "جرس إلكتروني",
+    category: "scooter",
+    price: 30,
+    status: "sold",
+    description: "جرس بصوت واضح.",
+    image: "images/bell.jpg"
+  },
+
+  {
+    id: 4,
+    name: "ستاند هاتف للمكتب",
+    category: "office",
+    price: 35,
+    status: "available",
+    description: "مناسب للمكتب والاستخدام اليومي.",
+    image: "images/desk-stand.jpg"
+  },
+
+  {
+    id: 5,
+    name: "سماعة بلوتوث",
+    category: "office",
+    price: 90,
+    status: "available",
+    description: "سماعة عملية بتصميم أنيق.",
+    image: "images/headphones.jpg"
+  },
+
+  {
+    id: 6,
+    name: "مصباح مكتب",
+    category: "office",
+    price: 55,
+    status: "sold",
+    description: "إضاءة مريحة للمكتب.",
+    image: "images/desk-lamp.jpg"
+  }
+
+];
+
+/* ==========================
+   عرض المنتجات
+========================== */
+
+const productsContainer = document.getElementById("products");
+const searchInput = document.getElementById("search");
+
+let currentCategory = "all";
+
+function renderProducts() {
+
+  const searchText = searchInput.value.trim().toLowerCase();
+
+  const filtered = productsData.filter(product => {
+
+    const categoryMatch =
+      currentCategory === "all" ||
+      product.category === currentCategory;
+
+    const searchMatch =
+      product.name.toLowerCase().includes(searchText);
+
+    return categoryMatch && searchMatch;
+
+  });
+
+  if (filtered.length === 0) {
+    productsContainer.innerHTML =
+      '<div class="empty">لم يتم العثور على منتجات.</div>';
+    return;
+  }
+
+  productsContainer.innerHTML = filtered.map(product => {
+
+    const isAvailable = product.status === "available";
+
+    const message =
+      `مرحبا، أريد طلب ${product.name} بسعر ${product.price} شيكل.`;
+
+    const whatsappLink =
+      `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
+
+    return `
+
+      <article class="product">
+
+        <img
+          class="product-img"
+          src="${product.image}"
+          alt="${product.name}"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='https://placehold.co/600x400/f0f2f5/64748b?text=Product+Image'">
+
+        <div class="product-content">
+
+          <div class="product-top">
+
+            <h3>${product.name}</h3>
+
+            <span class="status ${isAvailable ? 'available' : 'sold'}">
+              ${isAvailable ? 'متوفر' : 'نفدت الكمية'}
+            </span>
+
+          </div>
+
+          <p class="description">${product.description}</p>
+
+          <div class="price">${product.price} ₪</div>
+
+          ${
+            isAvailable
+            ? `<a class="order-btn"
+                 href="${whatsappLink}"
+                 target="_blank"
+                 rel="noopener">
+                 اطلب عبر واتساب
+               </a>`
+            : `<button class="order-btn" disabled>
+                 غير متوفر حالياً
+               </button>`
+          }
+
+        </div>
+
+      </article>
+
+    `;
+
+  }).join("");
+
+}
+
+/* ==========================
+   الفلاتر
+========================== */
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(".filter-btn")
+      .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+
+    currentCategory = button.dataset.category;
+
+    renderProducts();
+
+  });
+
+});
+
+/* ==========================
+   البحث
+========================== */
+
+searchInput.addEventListener("input", renderProducts);
+
+/* ==========================
+   نسخ رقم التواصل
+========================== */
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+
+  const message = `للتواصل وطلب المنتجات عبر واتساب: ${PHONE}`;
+
+  const messageBox = document.getElementById("copyMessage");
+
+  try {
+
+    await navigator.clipboard.writeText(message);
+
+    messageBox.textContent = "تم نسخ رسالة التواصل بنجاح ✓";
+
+  } catch (error) {
+
+    messageBox.textContent =
+      "تعذر النسخ تلقائياً. رقم التواصل: " + PHONE;
+
+  }
+
+});
+
+// تشغيل الموقع
+renderProducts();
+
+</script>
 
 </body>
 </html>
