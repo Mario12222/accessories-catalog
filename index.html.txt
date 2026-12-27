@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الكتالوج</title>
+</head>
+<body style="font-family: system-ui, sans-serif; text-align: center; padding: 60px 20px; background: #111827; color: #fff;">
+  <h1>الموقع شغّال ✅</h1>
+  <p>إذا ظهر لك هذا النص، فالمشكلة كانت في ملف الكتالوج أو اسمه وليس في Cloudflare.</p>
+  <a href="https://wa.me/972500000000" style="display:inline-block;margin-top:20px;padding:12px 24px;background:#16a34a;color:#fff;text-decoration:none;border-radius:10px;">اختبار زر واتساب</a>
+</body>
+</html>
