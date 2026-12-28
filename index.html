@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -35,6 +34,34 @@ header{background:var(--dark);color:white;padding:28px 0}
 .logo{font-size:25px;font-weight:800;letter-spacing:1px}
 .logo span{color:#35d6a4}
 .header-note{color:#c1ccda;font-size:13px}
+.main-nav{
+  display:flex;align-items:center;justify-content:center;
+  gap:9px;flex-wrap:wrap
+}
+.nav-link,.nav-auth-links a{
+  color:#e8eef5;text-decoration:none;font-size:13px;
+  padding:8px 12px;border:1px solid #405066;
+  border-radius:9px;transition:.2s
+}
+.nav-link:hover,.nav-link.active,.nav-auth-links a:hover{
+  background:#263b50;border-color:#35d6a4;color:#fff
+}
+.nav-link span{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:21px;height:21px;margin-right:3px;padding:0 5px;
+  background:#35d6a4;color:#102033;border-radius:20px;font-weight:bold
+}
+.nav-auth-links{display:flex;gap:7px}
+.nav-auth-links .nav-signup{background:#16a078;border-color:#16a078;color:white}
+.nav-logout{
+  border:1px solid #ef4444;background:#dc2626;color:white;
+  padding:9px 13px;border-radius:9px;font-size:13px;
+  font-weight:bold;cursor:pointer
+}
+.nav-logout:hover{background:#b91c1c}
+
+/* الصفحة الرئيسية تعرض الكتالوج، والحساب والسلة لهما صفحات مستقلة */
+.account-section,.cart-section,.payment{display:none!important}
 
 /* HERO */
 .hero{
@@ -315,6 +342,8 @@ footer p{
   .toolbar{flex-direction:column}
   .search{width:100%}
   .header-content{flex-direction:column;text-align:center}
+  .main-nav{width:100%;gap:6px}
+  .nav-link,.nav-auth-links a{padding:7px 9px;font-size:12px}
   .payment-list,.account-forms{grid-template-columns:1fr}
 }
 @media(max-width:390px){
@@ -329,9 +358,16 @@ footer p{
 <header>
   <div class="container header-content">
     <div class="logo">ACCESSORIES <span>STORE</span></div>
-    <div class="header-note">
-      📍 استلام شخصي في منطقتي فقط، لا يوجد توصيل بعيد
-    </div>
+    <nav class="main-nav" aria-label="القائمة الرئيسية">
+      <a href="index.html" class="nav-link active">الرئيسية</a>
+      <a href="account.html" class="nav-link">👤 حسابي</a>
+      <a href="cart.html" class="nav-link">🛒 السلة <span id="navCartCount">0</span></a>
+      <span id="navAuthLinks" class="nav-auth-links">
+        <a href="account.html#registerForm" class="nav-signup">Sign Up</a>
+        <a href="account.html#loginForm" class="nav-login">Login</a>
+      </span>
+      <button type="button" id="navLogoutBtn" class="nav-logout" style="display:none">تسجيل الخروج</button>
+    </nav>
   </div>
 </header>
 
@@ -605,6 +641,8 @@ async function apiRequest(path, options = {}) {
 
 /* حالة الحساب */
 function showLoggedIn(customer) {
+  document.getElementById("navAuthLinks").style.display = "none";
+  document.getElementById("navLogoutBtn").style.display = "inline-block";
   document.getElementById("accountForms").style.display = "none";
   document.getElementById("accountLogged").style.display = "block";
   document.getElementById("accountStatus").textContent = "مسجل الدخول ✓";
@@ -624,6 +662,8 @@ function showLoggedIn(customer) {
 }
 
 function showLoggedOut() {
+  document.getElementById("navAuthLinks").style.display = "flex";
+  document.getElementById("navLogoutBtn").style.display = "none";
   document.getElementById("accountForms").style.display = "grid";
   document.getElementById("accountLogged").style.display = "none";
   document.getElementById("accountStatus").textContent = "غير مسجل الدخول";
@@ -722,8 +762,8 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
   }
 });
 
-/* تسجيل الخروج */
-document.getElementById("logoutBtn").addEventListener("click", async () => {
+/* تسجيل الخروج من أي مكان */
+async function logoutCustomer() {
   try {
     await apiRequest("/api/auth/logout", { method: "POST" });
   } catch (error) {
@@ -732,7 +772,10 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 
   localStorage.removeItem(TOKEN_KEY);
   showLoggedOut();
-});
+}
+
+document.getElementById("logoutBtn").addEventListener("click", logoutCustomer);
+document.getElementById("navLogoutBtn").addEventListener("click", logoutCustomer);
 
 /* رسالة بعد تأكيد البريد */
 const params = new URLSearchParams(location.search);
@@ -832,8 +875,16 @@ function renderProducts() {
 }
 
 /* حفظ السلة */
+function updateNavCartCount() {
+  const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const badge = document.getElementById("navCartCount");
+  if (badge) badge.textContent = String(count);
+}
+
+/* حفظ السلة */
 function saveCart() {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  updateNavCartCount();
 }
 
 /* عرض السلة */
@@ -1087,6 +1138,25 @@ document.getElementById("checkoutBtn").addEventListener("click", async event => 
     button.textContent = originalText;
     renderCart();
   }
+});
+
+/* عرض عدد منتجات السلة في شريط التنقل */
+updateNavCartCount();
+
+window.addEventListener("storage", event => {
+  if (event.key === CART_KEY) {
+    try {
+      const updatedCart = JSON.parse(event.newValue || "[]");
+      if (Array.isArray(updatedCart)) {
+        cart = updatedCart;
+        updateNavCartCount();
+      }
+    } catch (error) {
+      console.error("Cart sync failed:", error);
+    }
+  }
+
+  if (event.key === TOKEN_KEY) checkLogin();
 });
 
 /* عرض السلة عند تحميل الصفحة */
