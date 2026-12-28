@@ -332,7 +332,48 @@ footer p{
   padding:11px 22px;cursor:pointer
 }
 .copy-btn:hover{background:var(--green)}
+/* زر السلة الدائري العائم */
+.floating-cart {
+  position: fixed;
+  bottom: 25px;
+  left: 22px;
+  width: 62px;
+  height: 62px;
+  background: #16a078;
+  color: white;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 27px;
+  box-shadow: 0 5px 20px #0003;
+  z-index: 9999;
+  transition: transform .2s, background .2s;
+}
 
+.floating-cart:hover {
+  background: #107c5b;
+  transform: scale(1.08);
+}
+
+.floating-cart-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 5px;
+  background: #dc2626;
+  color: white;
+  border: 2px solid white;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+}
 @media(max-width:750px){
   .products{grid-template-columns:repeat(2,1fr);gap:13px}
   .product-img{height:170px}
@@ -370,7 +411,11 @@ footer p{
     </nav>
   </div>
 </header>
-
+<!-- زر السلة العائم -->
+<a href="/cart.html" id="floatingCart" class="floating-cart" aria-label="فتح سلة المشتريات">
+  <span class="floating-cart-icon">🛒</span>
+  <span id="floatingCartCount" class="floating-cart-count">0</span>
+</a>
 <section class="hero">
   <div class="container">
     <h1>اكتشف منتجاتنا المميزة ✨</h1>
@@ -876,10 +921,36 @@ function renderProducts() {
 
 /* حفظ السلة */
 function updateNavCartCount() {
-  const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const count = cart.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0
+  );
+
   const badge = document.getElementById("navCartCount");
+  const floatingCount = document.getElementById("floatingCartCount");
+
   if (badge) badge.textContent = String(count);
+  if (floatingCount) floatingCount.textContent = String(count);
 }
+
+/* إظهار السلة العائمة عند النزول */
+function updateFloatingCart() {
+  const floatingCart = document.getElementById("floatingCart");
+
+  if (!floatingCart) return;
+
+  if (window.scrollY > 180) {
+    floatingCart.style.display = "flex";
+  } else {
+    floatingCart.style.display = "none";
+  }
+}
+
+window.addEventListener("scroll", updateFloatingCart, {
+  passive: true
+});
+
+updateFloatingCart();
 
 /* حفظ السلة */
 function saveCart() {
