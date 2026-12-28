@@ -701,11 +701,13 @@ async function loadOrders() {
       const select = document.createElement("select");
 
       const statuses = [
-        ["new", "جديد"],
-        ["confirmed", "تم التأكيد"],
-        ["completed", "مكتمل"],
-        ["cancelled", "ملغي"]
-      ];
+  ["new", "جديد"],
+  ["confirmed", "تم التأكيد"],
+  ["completed", "مكتمل"],
+  ["received", "مستلمة"],
+  ["not_received", "غير مستلمة"],
+  ["cancelled", "ملغي"]
+];
 
       statuses.forEach(([value, label]) => {
         const option = document.createElement("option");
@@ -957,11 +959,20 @@ async function loadCustomerOrdersDetails(email, container) {
       title.textContent = "الطلب رقم #" + order.id;
       card.appendChild(title);
 
-      const info = document.createElement("p");
-      info.textContent =
-        "التاريخ: " + order.created_at +
-        " | الحالة: " + order.status +
-        " | الإجمالي: " + Number(order.total_amount || 0).toFixed(2);
+     const statusNames = {
+  new: "جديد",
+  confirmed: "تم التأكيد",
+  completed: "مكتمل",
+  received: "مستلمة",
+  not_received: "غير مستلمة",
+  cancelled: "ملغي"
+};
+
+const info = document.createElement("p");
+info.textContent =
+  "التاريخ: " + order.created_at +
+  " | الحالة: " + (statusNames[order.status] || order.status) +
+  " | الإجمالي: " + Number(order.total_amount || 0).toFixed(2);
 
       card.appendChild(info);
 
