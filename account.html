@@ -1,1 +1,480 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>حسابي | ACCESSORIES STORE</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fa;
+  color: #202b3c;
+}
+
+header {
+  background: #101827;
+  color: white;
+  padding: 22px 0;
+}
+
+.container {
+  width: min(850px, 92%);
+  margin: auto;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo span { color: #35d6a4; }
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+main { padding: 35px 0; }
+
+.account-box {
+  background: white;
+  border: 1px solid #e7ebf0;
+  border-radius: 16px;
+  padding: 25px;
+}
+
+.account-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.account-status {
+  background: #eef8f4;
+  color: #13865b;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.account-forms {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.account-form {
+  background: #f7f9fb;
+  border: 1px solid #e7ebf0;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.account-form h3 { margin-top: 0; }
+
+.field { margin-bottom: 13px; }
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e7ebf0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.main-btn {
+  width: 100%;
+  border: 0;
+  background: #16a078;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.main-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.account-message {
+  margin-top: 12px;
+  font-size: 13px;
+  min-height: 22px;
+}
+
+.error { color: #c03939; }
+.success { color: #13865b; }
+
+.account-logged {
+  display: none;
+  background: #f1faf6;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.account-logged p { margin: 10px 0; }
+
+.logout-btn {
+  background: #d93636;
+  color: white;
+  border: 0;
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.test-note {
+  margin-top: 18px;
+  padding: 12px;
+  background: #fff8e8;
+  border-radius: 9px;
+  font-size: 12px;
+  color: #765b20;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: #13865b;
+  text-decoration: none;
+}
+
+@media(max-width:650px) {
+  .account-forms { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container header-content">
+    <div class="logo">ACCESSORIES <span>STORE</span></div>
+    <a href="index.html">العودة للمتجر ←</a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="account-box">
+
+    <div class="account-heading">
+      <h2>👤 حسابي</h2>
+      <span class="account-status" id="accountStatus">
+        غير مسجل الدخول
+      </span>
+    </div>
+
+    <div id="accountForms" class="account-forms">
+
+      <form class="account-form" id="registerForm">
+        <h3>إنشاء حساب جديد</h3>
+
+        <div class="field">
+          <label for="regName">الاسم الكامل</label>
+          <input id="regName" type="text" maxlength="100" required>
+        </div>
+
+        <div class="field">
+          <label for="regEmail">البريد الإلكتروني</label>
+          <input id="regEmail" type="email" required>
+        </div>
+
+        <div class="field">
+          <label for="regPhone">رقم الهاتف</label>
+          <input id="regPhone" type="tel" maxlength="30" required>
+        </div>
+
+        <div class="field">
+          <label for="regPassword">كلمة المرور (8 أحرف على الأقل)</label>
+          <input id="regPassword" type="password"
+            minlength="8" maxlength="128" required>
+        </div>
+
+        <div class="field">
+          <label for="regPasswordConfirm">تأكيد كلمة المرور</label>
+          <input id="regPasswordConfirm" type="password"
+            minlength="8" required>
+        </div>
+
+        <button class="main-btn" type="submit">
+          إنشاء الحساب وإرسال رابط التفعيل
+        </button>
+
+        <div class="account-message" id="registerMessage"></div>
+      </form>
+
+      <form class="account-form" id="loginForm">
+        <h3>تسجيل الدخول</h3>
+
+        <div class="field">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input id="loginEmail" type="email" required>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">كلمة المرور</label>
+          <input id="loginPassword" type="password" required>
+        </div>
+
+        <button class="main-btn" type="submit">
+          دخول إلى حسابي
+        </button>
+
+        <div class="account-message" id="loginMessage"></div>
+      </form>
+
+    </div>
+
+    <div class="account-logged" id="accountLogged">
+      <h3>مرحباً <span id="customerName"></span> 👋</h3>
+      <p>البريد الإلكتروني: <span id="customerEmail"></span></p>
+      <p>يمكنك الآن التسوق وإتمام طلباتك.</p>
+
+      <button class="main-btn" id="adminDashboardBtn"
+        style="display:none;margin-bottom:12px">
+        لوحة الإدارة
+      </button>
+
+      <button class="logout-btn" id="logoutBtn">
+        تسجيل الخروج
+      </button>
+    </div>
+
+    <div class="test-note">
+      ℹ️ التسجيل حالياً متاح لبريد الاختبار المعتمد فقط.
+    </div>
+
+  </div>
+
+  <a class="back-link" href="index.html">
+    ← العودة إلى المنتجات
+  </a>
+</main>
+
+<script>
+const API_URL = "https://accessories-store-api.accessoriesstore.workers.dev";
+const TOKEN_KEY = "accessories_customer_token";
+
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function setMessage(id, message, type = "") {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.className = "account-message " + type;
+}
+
+async function apiRequest(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+
+  if (getToken()) {
+    headers.Authorization = "Bearer " + getToken();
+  }
+
+  const result = await fetch(API_URL + path, {
+    ...options,
+    headers
+  });
+
+  const data = await result.json();
+
+  if (!result.ok || data.success === false) {
+    throw new Error(data.error || "حدث خطأ في الاتصال");
+  }
+
+  return data;
+}
+
+function showLoggedIn(customer) {
+  document.getElementById("accountForms").style.display = "none";
+  document.getElementById("accountLogged").style.display = "block";
+  document.getElementById("accountStatus").textContent = "مسجل الدخول ✓";
+
+  document.getElementById("customerName").textContent =
+    customer.name || customer.email;
+
+  document.getElementById("customerEmail").textContent =
+    customer.email;
+
+  document.getElementById("adminDashboardBtn").style.display =
+    customer.role === "admin" ? "block" : "none";
+}
+
+function showLoggedOut() {
+  document.getElementById("accountForms").style.display = "grid";
+  document.getElementById("accountLogged").style.display = "none";
+  document.getElementById("accountStatus").textContent =
+    "غير مسجل الدخول";
+}
+
+async function checkLogin() {
+  if (!getToken()) {
+    showLoggedOut();
+    return;
+  }
+
+  try {
+    const data = await apiRequest("/api/auth/me");
+    showLoggedIn(data.customer);
+  } catch (error) {
+    localStorage.removeItem(TOKEN_KEY);
+    showLoggedOut();
+  }
+}
+
+document.getElementById("registerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim().toLowerCase();
+  const phone = document.getElementById("regPhone").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const confirmation = document.getElementById("regPasswordConfirm").value;
+  const button = event.submitter;
+
+  if (password !== confirmation) {
+    setMessage("registerMessage", "كلمتا المرور غير متطابقتين", "error");
+    return;
+  }
+
+  if (password.length < 8) {
+    setMessage("registerMessage", "كلمة المرور يجب أن تكون 8 أحرف على الأقل", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جارٍ إنشاء الحساب...";
+
+  try {
+    const data = await apiRequest("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ name, email, phone, password })
+    });
+
+    setMessage(
+      "registerMessage",
+      data.message + " تحقق من بريدك واضغط رابط التفعيل.",
+      "success"
+    );
+
+    document.getElementById("loginEmail").value = email;
+
+  } catch (error) {
+    setMessage("registerMessage", error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "إنشاء الحساب وإرسال رابط التفعيل";
+  }
+});
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+  const button = event.submitter;
+
+  button.disabled = true;
+  button.textContent = "جارٍ تسجيل الدخول...";
+
+  try {
+    const data = await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password })
+    });
+
+    localStorage.setItem(TOKEN_KEY, data.token);
+    await checkLogin();
+
+    setMessage("loginMessage", "تم تسجيل الدخول بنجاح ✓", "success");
+
+  } catch (error) {
+    setMessage("loginMessage", error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "دخول إلى حسابي";
+  }
+});
+
+async function logoutCustomer() {
+  try {
+    await apiRequest("/api/auth/logout", { method: "POST" });
+  } catch (error) {
+    console.error(error);
+  }
+
+  localStorage.removeItem(TOKEN_KEY);
+  showLoggedOut();
+}
+
+document.getElementById("logoutBtn").addEventListener("click", logoutCustomer);
+
+document.getElementById("adminDashboardBtn").addEventListener("click", () => {
+  window.location.href = "admin.html";
+});
+
+const params = new URLSearchParams(location.search);
+
+if (params.get("verified") === "1") {
+  history.replaceState({}, document.title, location.pathname);
+
+  setMessage(
+    "registerMessage",
+    "تم تأكيد بريدك بنجاح! يمكنك الآن تسجيل الدخول.",
+    "success"
+  );
+}
+
+const verificationHash = window.location.hash;
+
+if (verificationHash.startsWith("#session=")) {
+  const sessionToken = decodeURIComponent(
+    verificationHash.substring("#session=".length)
+  );
+
+  if (sessionToken) {
+    localStorage.setItem(TOKEN_KEY, sessionToken);
+
+    history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search
+    );
+  }
+}
+
+checkLogin();
+</script>
+
+</body>
+</html>
