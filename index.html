@@ -309,12 +309,19 @@ footer p{
     </div>
 
     <div class="account-logged" id="accountLogged">
-      <p>مرحباً <strong id="customerName"></strong> 👋</p>
-      <p>البريد: <span id="customerEmail"></span></p>
-      <p>يمكنك الآن طلب المنتجات.</p>
-      <button class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
-    </div>
+  <p>مرحباً <strong id="customerName"></strong> 👋</p>
+  <p>البريد: <span id="customerEmail"></span></p>
+  <p>يمكنك الآن طلب المنتجات.</p>
 
+  <button
+    class="main-btn"
+    id="adminDashboardBtn"
+    style="display:none;margin-bottom:12px">
+    لوحة الإدارة
+  </button>
+
+  <button class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+</div>
     <div class="test-note">
       ℹ️ الموقع حالياً في مرحلة التجربة. التسجيل متاح مؤقتاً لبريد الاختبار المعتمد فقط.
     </div>
@@ -426,9 +433,19 @@ function showLoggedIn(customer) {
   document.getElementById("accountForms").style.display = "none";
   document.getElementById("accountLogged").style.display = "block";
   document.getElementById("accountStatus").textContent = "مسجل الدخول ✓";
+
   document.getElementById("customerName").textContent =
     customer.name || customer.email;
+
   document.getElementById("customerEmail").textContent = customer.email;
+
+  const adminButton = document.getElementById("adminDashboardBtn");
+
+  if (customer.role === "admin") {
+    adminButton.style.display = "block";
+  } else {
+    adminButton.style.display = "none";
+  }
 }
 
 function showLoggedOut() {
@@ -436,7 +453,9 @@ function showLoggedOut() {
   document.getElementById("accountLogged").style.display = "none";
   document.getElementById("accountStatus").textContent = "غير مسجل الدخول";
 }
-
+document.getElementById("adminDashboardBtn").addEventListener("click", () => {
+  window.location.href = "/admin.html";
+});
 async function checkLogin() {
   if (!getToken()) {
     showLoggedOut();
