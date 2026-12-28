@@ -376,7 +376,7 @@ main { padding: 35px 0; }
   <div class="account-message" id="profileMessage"></div>
 </div>
 
-<div style="margin-top:25px">
+<div id="customerOrdersSection" style="margin-top:25px">
   <h3>📦 طلباتي</h3>
   <div id="myOrders">
     جارٍ تحميل الطلبات...
@@ -388,10 +388,10 @@ main { padding: 35px 0; }
 </p>
 
 
-      <button class="main-btn" id="adminDashboardBtn"
-        style="display:none;margin-bottom:12px">
-        لوحة الإدارة
-      </button>
+     <button class="main-btn" id="adminDashboardBtn"
+  style="display:none;margin:20px 0 12px">
+  ⚙️ إدارة المتجر
+</button>
 
       <button class="logout-btn" id="logoutBtn">
         تسجيل الخروج
@@ -462,10 +462,17 @@ function showLoggedIn(customer) {
   document.getElementById("editName").value = customer.name || "";
   document.getElementById("editPhone").value = customer.phone || "";
 
-  document.getElementById("adminDashboardBtn").style.display =
-    customer.role === "admin" ? "block" : "none";
+  const isAdmin = customer.role === "admin";
 
-  loadMyOrders();
+  document.getElementById("adminDashboardBtn").style.display =
+    isAdmin ? "block" : "none";
+
+  document.getElementById("customerOrdersSection").style.display =
+    isAdmin ? "none" : "block";
+
+  if (!isAdmin) {
+    loadMyOrders();
+  }
 }
 
 function showLoggedOut() {
