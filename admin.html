@@ -212,16 +212,18 @@ th { background: #f8fafc; }
     <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th>رقم الطلب</th>
-            <th>العميل</th>
-            <th>البريد</th>
-            <th>الهاتف</th>
-            <th>المنتج</th>
-            <th>السعر</th>
-            <th>الحالة</th>
-            <th>تحديث</th>
-          </tr>
+         
+<tr>
+  <th>رقم الطلب</th>
+  <th>العميل</th>
+  <th>البريد</th>
+  <th>الهاتف</th>
+  <th>تفاصيل المنتجات</th>
+  <th>المجموع</th>
+  <th>الحالة</th>
+  <th>تحديث</th>
+</tr>
+
         </thead>
         <tbody id="ordersList">
           <tr><td colspan="8">جارٍ تحميل الطلبات...</td></tr>
@@ -444,6 +446,7 @@ document.getElementById("productForm").addEventListener("submit", async event =>
   }
 });
 
+
 async function loadOrders() {
   const tbody = document.getElementById("ordersList");
   tbody.innerHTML = "<tr><td colspan='8'>جارٍ تحميل الطلبات...</td></tr>";
@@ -453,7 +456,7 @@ async function loadOrders() {
 
     tbody.innerHTML = "";
 
-    if (!data.orders.length) {
+    if (!data.orders || !data.orders.length) {
       tbody.innerHTML = "<tr><td colspan='8'>لا توجد طلبات حالياً.</td></tr>";
       return;
     }
@@ -461,13 +464,12 @@ async function loadOrders() {
     data.orders.forEach(order => {
       const tr = document.createElement("tr");
 
+      // بيانات العميل
       const values = [
         order.id,
         order.customer_name,
         order.customer_email,
-        order.customer_phone,
-        order.product_name,
-        order.price
+        order.customer_phone
       ];
 
       values.forEach(value => {
@@ -476,6 +478,38 @@ async function loadOrders() {
         tr.appendChild(td);
       });
 
+      // تفاصيل المنتجات والكميات
+      const itemsCell = document.createElement("td");
+      const items = Array.isArray(order.items) ? order.items : [];
+
+      if (items.length) {
+        items.forEach(item => {
+          const line = document.createElement("div");
+          line.style.marginBottom = "8px";
+
+          line.textContent =
+            (item.product_name || "منتج") +
+            " × " + Number(item.quantity || 1) +
+            " | سعر القطعة: " + Number(item.price).toFixed(2);
+
+          itemsCell.appendChild(line);
+        });
+      } else {
+        itemsCell.textContent = order.product_name || "-";
+      }
+
+      tr.appendChild(itemsCell);
+
+      // المجموع الكلي
+      const totalCell = document.createElement("td");
+      const total = Number(order.total_amount ?? order.price ?? 0);
+
+      totalCell.textContent = total.toFixed(2);
+      totalCell.style.fontWeight = "bold";
+
+      tr.appendChild(totalCell);
+
+      // حالة الطلب
       const statusCell = document.createElement("td");
       const select = document.createElement("select");
 
@@ -497,8 +531,10 @@ async function loadOrders() {
       statusCell.appendChild(select);
       tr.appendChild(statusCell);
 
+      // زر حفظ الحالة
       const buttonCell = document.createElement("td");
       const button = document.createElement("button");
+
       button.textContent = "حفظ";
 
       button.addEventListener("click", async () => {
@@ -509,7 +545,10 @@ async function loadOrders() {
             body: JSON.stringify({ status: select.value })
           });
 
-          showMessage("ordersMessage", "تم تحديث حالة الطلب رقم " + order.id);
+          showMessage(
+            "ordersMessage",
+            "تم تحديث حالة الطلب رقم " + order.id
+          );
 
         } catch (error) {
           showMessage("ordersMessage", error.message, true);
@@ -518,6 +557,7 @@ async function loadOrders() {
 
       buttonCell.appendChild(button);
       tr.appendChild(buttonCell);
+
       tbody.appendChild(tr);
     });
 
@@ -526,6 +566,7 @@ async function loadOrders() {
     showMessage("ordersMessage", error.message, true);
   }
 }
+
 
 // استعادة جلسة الإدارة من علامة تبويب المتصفح الحالية
 // استعادة جلسة الإدارة والتحقق من صلاحيتها
