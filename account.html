@@ -229,6 +229,42 @@ main { padding: 35px 0; }
   text-decoration: none;
 }
 
+.order-card {
+  background: white;
+  border: 1px solid #e7ebf0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.order-card h4 {
+  margin: 0 0 10px;
+  color: #101827;
+}
+
+.order-card p {
+  margin: 7px 0;
+  font-size: 14px;
+}
+
+.order-status {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: #eef8f4;
+  color: #13865b;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.order-items {
+  background: #f7f9fb;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
 @media(max-width:650px) {
   .account-forms { grid-template-columns: 1fr; }
 }
@@ -317,8 +353,40 @@ main { padding: 35px 0; }
 
     <div class="account-logged" id="accountLogged">
       <h3>مرحباً <span id="customerName"></span> 👋</h3>
-      <p>البريد الإلكتروني: <span id="customerEmail"></span></p>
-      <p>يمكنك الآن التسوق وإتمام طلباتك.</p>
+     
+<p>البريد الإلكتروني: <span id="customerEmail"></span></p>
+
+<div class="account-form" style="margin-top:20px">
+  <h3>تعديل بياناتي</h3>
+
+  <div class="field">
+    <label for="editName">الاسم الكامل</label>
+    <input id="editName" type="text" maxlength="100">
+  </div>
+
+  <div class="field">
+    <label for="editPhone">رقم الهاتف</label>
+    <input id="editPhone" type="tel" maxlength="30">
+  </div>
+
+  <button class="main-btn" id="saveProfileBtn" type="button">
+    حفظ التعديلات
+  </button>
+
+  <div class="account-message" id="profileMessage"></div>
+</div>
+
+<div style="margin-top:25px">
+  <h3>📦 طلباتي</h3>
+  <div id="myOrders">
+    جارٍ تحميل الطلبات...
+  </div>
+</div>
+
+<p style="margin-top:20px">
+  يمكنك التسوق وإتمام طلباتك من المتجر.
+</p>
+
 
       <button class="main-btn" id="adminDashboardBtn"
         style="display:none;margin-bottom:12px">
@@ -328,39 +396,7 @@ main { padding: 35px 0; }
       <button class="logout-btn" id="logoutBtn">
         تسجيل الخروج
       </button>
-      <div class="profile-section">
-  <h3>تعديل بياناتي</h3>
-
-  <form id="profileForm">
-    <div class="profile-grid">
-      <div class="field">
-        <label for="profileName">الاسم الكامل</label>
-        <input id="profileName" type="text"
-          maxlength="100" required>
       </div>
-
-      <div class="field">
-        <label for="profilePhone">رقم الهاتف</label>
-        <input id="profilePhone" type="tel"
-          maxlength="30" required>
-      </div>
-    </div>
-
-    <button class="main-btn" type="submit">
-      حفظ التعديلات
-    </button>
-
-    <div class="account-message" id="profileMessage"></div>
-  </form>
-</div>
-
-<div class="orders-section">
-  <h3>📦 طلباتي</h3>
-  <div id="ordersList" class="orders-list">
-    جارٍ تحميل الطلبات...
-  </div>
-</div>
-    </div>
 
     <div class="test-note">
       ℹ️ التسجيل حالياً متاح لبريد الاختبار المعتمد فقط.
@@ -411,6 +447,7 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
+
 function showLoggedIn(customer) {
   document.getElementById("accountForms").style.display = "none";
   document.getElementById("accountLogged").style.display = "block";
@@ -422,8 +459,13 @@ function showLoggedIn(customer) {
   document.getElementById("customerEmail").textContent =
     customer.email;
 
+  document.getElementById("editName").value = customer.name || "";
+  document.getElementById("editPhone").value = customer.phone || "";
+
   document.getElementById("adminDashboardBtn").style.display =
     customer.role === "admin" ? "block" : "none";
+
+  loadMyOrders();
 }
 
 function showLoggedOut() {
@@ -568,6 +610,130 @@ if (verificationHash.startsWith("#session=")) {
     );
   }
 }
+
+async function loadMyOrders() {
+  const container = document.getElementById("myOrders");
+  container.textContent = "جارٍ تحميل الطلبات...";
+
+  try {
+    const data = await apiRequest("/api/my/orders");
+
+    container.innerHTML = "";
+
+    if (!data.orders || data.orders.length === 0) {
+      container.textContent = "لا توجد طلبات سابقة حتى الآن.";
+      return;
+    }
+
+    const statusNames = {
+      new: "جديد",
+      confirmed: "تم التأكيد",
+      completed: "مكتمل",
+      cancelled: "ملغي",
+      received: "مستلمة",
+      not_received: "غير مستلمة"
+    };
+
+    data.orders.forEach(order => {
+      const card = document.createElement("div");
+      card.className = "order-card";
+
+      const title = document.createElement("h4");
+      title.textContent = "الطلب رقم #" + order.id;
+      card.appendChild(title);
+
+      const date = document.createElement("p");
+      date.textContent = "التاريخ: " + order.created_at;
+      card.appendChild(date);
+
+      const status = document.createElement("span");
+      status.className = "order-status";
+      status.textContent = statusNames[order.status] || order.status;
+      card.appendChild(status);
+
+      let items = [];
+
+      try {
+        items = typeof order.items === "string"
+          ? JSON.parse(order.items)
+          : order.items || [];
+      } catch {
+        items = [];
+      }
+
+      const itemsBox = document.createElement("div");
+      itemsBox.className = "order-items";
+
+      if (items.length) {
+        items.forEach(item => {
+          const line = document.createElement("p");
+          line.textContent =
+            item.product_name + " × " + item.quantity +
+            " | السعر: " + Number(item.price).toFixed(2);
+          itemsBox.appendChild(line);
+        });
+      } else {
+        itemsBox.textContent = order.product_name || "تفاصيل الطلب";
+      }
+
+      card.appendChild(itemsBox);
+
+      const total = document.createElement("p");
+      total.style.fontWeight = "bold";
+      total.textContent =
+        "الإجمالي: " + Number(order.total_amount || 0).toFixed(2);
+      card.appendChild(total);
+
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
+
+async function saveProfile() {
+  const name = document.getElementById("editName").value.trim();
+  const phone = document.getElementById("editPhone").value.trim();
+  const button = document.getElementById("saveProfileBtn");
+
+  if (!name || name.length > 100) {
+    setMessage("profileMessage", "يرجى إدخال اسم صحيح", "error");
+    return;
+  }
+
+  if (!phone || phone.length > 30) {
+    setMessage("profileMessage", "يرجى إدخال رقم هاتف صحيح", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جارٍ الحفظ...";
+
+  try {
+    const data = await apiRequest("/api/auth/profile", {
+      method: "PATCH",
+      body: JSON.stringify({ name, phone })
+    });
+
+    document.getElementById("customerName").textContent = name;
+
+    setMessage(
+      "profileMessage",
+      data.message || "تم حفظ التعديلات بنجاح",
+      "success"
+    );
+
+  } catch (error) {
+    setMessage("profileMessage", error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "حفظ التعديلات";
+  }
+}
+
+document.getElementById("saveProfileBtn")
+  .addEventListener("click", saveProfile);
 
 checkLogin();
 </script>
