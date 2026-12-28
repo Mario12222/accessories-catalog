@@ -137,7 +137,30 @@ th { background: #f8fafc; }
   max-width: 420px;
   margin: 80px auto;
 }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
 
+.stat-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.stat-box .stat-title {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.stat-box .stat-number {
+  font-size: 28px;
+  font-weight: bold;
+  color: #101827;
+}
 </style>
 </head>
 
@@ -163,7 +186,71 @@ th { background: #f8fafc; }
   </button>
 </section>
 <section id="dashboard" class="hidden">
+  <div class="card">
+    <h2>إحصائيات زوار الموقع</h2>
 
+    <div id="visitsMessage" class="small">
+      جارٍ تحميل الإحصائيات...
+    </div>
+
+    <div class="stats-grid">
+
+      <div class="stat-box">
+        <div class="stat-title">إجمالي الزيارات</div>
+        <div class="stat-number" id="totalVisits">-</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">زيارات اليوم</div>
+        <div class="stat-number" id="todayVisits">-</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">زيارات هذا الشهر</div>
+        <div class="stat-number" id="monthVisits">-</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">الزوار الفريدون</div>
+        <div class="stat-number" id="uniqueVisitors">-</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">الزوار الفريدون اليوم</div>
+        <div class="stat-number" id="todayUniqueVisitors">-</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-title">الزوار الفريدون هذا الشهر</div>
+        <div class="stat-number" id="monthUniqueVisitors">-</div>
+      </div>
+
+    </div>
+
+    <h3 style="margin-top:25px">إحصائيات آخر 7 أيام</h3>
+
+    <div class="table-wrap">
+      <table style="min-width:400px">
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>الزيارات</th>
+            <th>الزوار الفريدون</th>
+          </tr>
+        </thead>
+
+        <tbody id="dailyVisitsList">
+          <tr>
+            <td colspan="3">جارٍ التحميل...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <button type="button" class="secondary" onclick="loadVisits()">
+      تحديث الإحصائيات
+    </button>
+  </div>
   <div class="card">
     <h2>إدارة المنتجات</h2>
     <p class="small">إضافة منتجات جديدة أو تعديل المنتجات الحالية وصورها.</p>
@@ -280,12 +367,78 @@ async function api(path, options = {}) {
 
   return data;
 }
+async function loadVisits() {
+  const message = document.getElementById("visitsMessage");
+  const dailyList = document.getElementById("dailyVisitsList");
 
+  message.textContent = "جارٍ تحميل الإحصائيات...";
+
+  try {
+    const data = await api("/api/admin/visits");
+
+    if (!data.success || !data.stats) {
+      throw new Error("تعذر تحميل بيانات الإحصائيات");
+    }
+
+    const stats = data.stats;
+
+    document.getElementById("totalVisits").textContent =
+      Number(stats.total_visits || 0).toLocaleString("en-US");
+
+    document.getElementById("todayVisits").textContent =
+      Number(stats.today_visits || 0).toLocaleString("en-US");
+
+    document.getElementById("monthVisits").textContent =
+      Number(stats.month_visits || 0).toLocaleString("en-US");
+
+    document.getElementById("uniqueVisitors").textContent =
+      Number(stats.unique_visitors || 0).toLocaleString("en-US");
+
+    document.getElementById("todayUniqueVisitors").textContent =
+      Number(stats.today_unique_visitors || 0).toLocaleString("en-US");
+
+    document.getElementById("monthUniqueVisitors").textContent =
+      Number(stats.month_unique_visitors || 0).toLocaleString("en-US");
+
+    dailyList.innerHTML = "";
+
+    const days = Array.isArray(data.daily) ? data.daily : [];
+
+    if (!days.length) {
+      dailyList.innerHTML =
+        "<tr><td colspan='3'>لا توجد زيارات مسجلة.</td></tr>";
+    } else {
+      days.forEach(day => {
+        const tr = document.createElement("tr");
+
+        [
+          day.day,
+          Number(day.visits || 0),
+          Number(day.visitors || 0)
+        ].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+
+        dailyList.appendChild(tr);
+      });
+    }
+
+    message.textContent = "تم تحميل الإحصائيات بنجاح.";
+
+  } catch (error) {
+    message.textContent = "تعذر تحميل الإحصائيات: " + error.message;
+
+    dailyList.innerHTML =
+      "<tr><td colspan='3'>تعذر تحميل البيانات.</td></tr>";
+  }
+}
 function showDashboard() {
   loginBox.classList.add("hidden");
   dashboard.classList.remove("hidden");
   logoutBtn.classList.remove("hidden");
-
+ loadVisits();
   loadProducts();
   loadOrders();
 }
