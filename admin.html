@@ -251,6 +251,38 @@ th { background: #f8fafc; }
       تحديث الإحصائيات
     </button>
   </div>
+  
+  <div class="card">
+    <h2>إدارة العملاء</h2>
+    <p class="small">جميع الحسابات المسجلة في المتجر.</p>
+
+    <input
+      id="customerSearch"
+      type="search"
+      placeholder="ابحث بالاسم أو البريد الإلكتروني..."
+    >
+
+    <div id="customersMessage" class="small"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>البريد الإلكتروني</th>
+            <th>الهاتف</th>
+            <th>تاريخ التسجيل</th>
+            <th>عدد الطلبات</th>
+            <th>إجمالي المشتريات</th>
+          </tr>
+        </thead>
+        <tbody id="customersList">
+          <tr><td colspan="6">جارٍ تحميل العملاء...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="card">
     <h2>إدارة المنتجات</h2>
     <p class="small">إضافة منتجات جديدة أو تعديل المنتجات الحالية وصورها.</p>
@@ -441,6 +473,7 @@ function showDashboard() {
  loadVisits();
   loadProducts();
   loadOrders();
+  loadCustomers();
 }
 
 function logout() {
@@ -719,6 +752,86 @@ async function loadOrders() {
     showMessage("ordersMessage", error.message, true);
   }
 }
+
+let allCustomers = [];
+
+async function loadCustomers() {
+  const tbody = document.getElementById("customersList");
+  const message = document.getElementById("customersMessage");
+
+  tbody.innerHTML = "";
+  message.textContent = "جارٍ تحميل العملاء...";
+
+  try {
+    const data = await api("/api/admin/customers");
+
+    if (!data.success) {
+      throw new Error(data.error || "تعذر تحميل العملاء");
+    }
+
+    allCustomers = Array.isArray(data.customers)
+      ? data.customers
+      : [];
+
+    renderCustomers();
+    message.textContent = "عدد الحسابات المسجلة: " + allCustomers.length;
+
+  } catch (error) {
+    message.textContent = "حدث خطأ: " + error.message;
+  }
+}
+
+function renderCustomers() {
+  const tbody = document.getElementById("customersList");
+  const search = document.getElementById("customerSearch");
+
+  const query = search.value.trim().toLowerCase();
+
+  tbody.innerHTML = "";
+
+  const filtered = allCustomers.filter(customer =>
+    String(customer.name || "").toLowerCase().includes(query) ||
+    String(customer.email || "").toLowerCase().includes(query)
+  );
+
+  if (filtered.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+
+    td.colSpan = 6;
+    td.textContent = "لا يوجد عملاء مطابقون.";
+
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  filtered.forEach(customer => {
+    const tr = document.createElement("tr");
+
+    const values = [
+      customer.name || "-",
+      customer.email || "-",
+      customer.phone || "-",
+      customer.created_at || "-",
+      customer.orders_count ?? 0,
+      Number(customer.total_spent || 0).toFixed(2)
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = String(value);
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById("customerSearch").addEventListener(
+  "input",
+  renderCustomers
+);
 
 
 // استعادة جلسة الإدارة من علامة تبويب المتصفح الحالية
