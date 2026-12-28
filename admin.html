@@ -274,10 +274,11 @@ th { background: #f8fafc; }
             <th>تاريخ التسجيل</th>
             <th>عدد الطلبات</th>
             <th>إجمالي المشتريات</th>
+            <th>الطلبات</th>
           </tr>
         </thead>
         <tbody id="customersList">
-          <tr><td colspan="6">جارٍ تحميل العملاء...</td></tr>
+          <tr><td colspan="7">جارٍ تحميل العملاء...</td></tr>
         </tbody>
       </table>
     </div>
@@ -781,6 +782,7 @@ async function loadCustomers() {
   }
 }
 
+
 function renderCustomers() {
   const tbody = document.getElementById("customersList");
   const search = document.getElementById("customerSearch");
@@ -797,10 +799,8 @@ function renderCustomers() {
   if (filtered.length === 0) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-
-    td.colSpan = 6;
+    td.colSpan = 7;
     td.textContent = "لا يوجد عملاء مطابقون.";
-
     tr.appendChild(td);
     tbody.appendChild(tr);
     return;
@@ -824,14 +824,121 @@ function renderCustomers() {
       tr.appendChild(td);
     });
 
+    const actionTd = document.createElement("td");
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = "عرض الطلبات";
+
+    let detailsRow = null;
+
+    button.addEventListener("click", async () => {
+      if (detailsRow) {
+        detailsRow.remove();
+        detailsRow = null;
+        button.textContent = "عرض الطلبات";
+        return;
+      }
+
+      detailsRow = document.createElement("tr");
+
+      const detailsCell = document.createElement("td");
+      detailsCell.colSpan = 7;
+      detailsCell.textContent = "جارٍ تحميل الطلبات...";
+
+      detailsRow.appendChild(detailsCell);
+      tr.after(detailsRow);
+
+      button.textContent = "إخفاء الطلبات";
+
+      await loadCustomerOrdersDetails(
+        customer.email,
+        detailsCell
+      );
+    });
+
+    actionTd.appendChild(button);
+    tr.appendChild(actionTd);
     tbody.appendChild(tr);
   });
 }
 
-document.getElementById("customerSearch").addEventListener(
-  "input",
-  renderCustomers
-);
+async function loadCustomerOrdersDetails(email, container) {
+  container.textContent = "جارٍ تحميل الطلبات...";
+
+  try {
+    const data = await api(
+      "/api/admin/customer-orders?email=" +
+      encodeURIComponent(email)
+    );
+
+    if (!data.success) {
+      throw new Error(data.error || "تعذر تحميل الطلبات");
+    }
+
+    const orders = data.orders || [];
+
+    container.innerHTML = "";
+
+    if (orders.length === 0) {
+      container.textContent = "هذا العميل لا يملك طلبات.";
+      return;
+    }
+
+    orders.forEach(order => {
+      const card = document.createElement("div");
+
+      card.style.padding = "12px";
+      card.style.margin = "10px 0";
+      card.style.border = "1px solid #ddd";
+      card.style.borderRadius = "8px";
+
+      const title = document.createElement("h3");
+      title.textContent = "الطلب رقم #" + order.id;
+      card.appendChild(title);
+
+      const info = document.createElement("p");
+      info.textContent =
+        "التاريخ: " + order.created_at +
+        " | الحالة: " + order.status +
+        " | الإجمالي: " + Number(order.total_amount || 0).toFixed(2);
+
+      card.appendChild(info);
+
+      let items = order.items || [];
+
+      if (typeof items === "string") {
+        try {
+          items = JSON.parse(items);
+        } catch {
+          items = [];
+        }
+      }
+
+      if (!Array.isArray(items)) items = [];
+
+      const list = document.createElement("ul");
+
+      items.forEach(item => {
+        const li = document.createElement("li");
+
+        li.textContent =
+          (item.product_name || "منتج") +
+          " | السعر: " + Number(item.price || 0).toFixed(2) +
+          " | الكمية: " + Number(item.quantity || 1);
+
+        list.appendChild(li);
+      });
+
+      card.appendChild(list);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = "حدث خطأ: " + error.message;
+  }
+}
+
 
 
 // استعادة جلسة الإدارة من علامة تبويب المتصفح الحالية
