@@ -139,7 +139,71 @@ main { padding: 35px 0; }
 }
 
 .account-logged p { margin: 10px 0; }
+.profile-section,
+.orders-section {
+  margin-top: 22px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e1e8ee;
+  border-radius: 12px;
+}
 
+.profile-section h3,
+.orders-section h3 {
+  margin-top: 0;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.profile-section input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e1e8ee;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+
+.orders-list {
+  display: grid;
+  gap: 12px;
+}
+
+.order-card {
+  padding: 15px;
+  border: 1px solid #e1e8ee;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.order-card p {
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+
+.order-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e8f1ff;
+  color: #2456a6;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.order-products {
+  margin: 10px 0;
+  padding-right: 20px;
+}
+
+@media(max-width:650px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .logout-btn {
   background: #d93636;
   color: white;
@@ -264,6 +328,38 @@ main { padding: 35px 0; }
       <button class="logout-btn" id="logoutBtn">
         تسجيل الخروج
       </button>
+      <div class="profile-section">
+  <h3>تعديل بياناتي</h3>
+
+  <form id="profileForm">
+    <div class="profile-grid">
+      <div class="field">
+        <label for="profileName">الاسم الكامل</label>
+        <input id="profileName" type="text"
+          maxlength="100" required>
+      </div>
+
+      <div class="field">
+        <label for="profilePhone">رقم الهاتف</label>
+        <input id="profilePhone" type="tel"
+          maxlength="30" required>
+      </div>
+    </div>
+
+    <button class="main-btn" type="submit">
+      حفظ التعديلات
+    </button>
+
+    <div class="account-message" id="profileMessage"></div>
+  </form>
+</div>
+
+<div class="orders-section">
+  <h3>📦 طلباتي</h3>
+  <div id="ordersList" class="orders-list">
+    جارٍ تحميل الطلبات...
+  </div>
+</div>
     </div>
 
     <div class="test-note">
