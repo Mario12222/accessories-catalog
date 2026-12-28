@@ -1,1 +1,508 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>سلة المشتريات | ACCESSORIES STORE</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fa;
+  color: #202b3c;
+}
+
+header {
+  background: #101827;
+  color: white;
+  padding: 22px 0;
+}
+
+.container {
+  width: min(900px, 92%);
+  margin: auto;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo span { color: #35d6a4; }
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+main { padding: 35px 0; }
+
+.cart-box {
+  background: white;
+  border: 1px solid #e7ebf0;
+  border-radius: 16px;
+  padding: 25px;
+}
+
+.cart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.cart-count {
+  background: #e0f8ed;
+  color: #13865b;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e7ebf0;
+}
+
+.cart-item-info { flex: 1; }
+
+.cart-item-info strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.cart-item-info small { color: #778397; }
+
+.cart-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-controls button {
+  border: 0;
+  background: #edf1f5;
+  padding: 7px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.cart-controls button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.cart-remove {
+  color: #c03939;
+  font-size: 13px !important;
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 21px;
+  font-weight: bold;
+  margin: 22px 0;
+}
+
+.checkout-btn {
+  width: 100%;
+  border: 0;
+  background: #16a078;
+  color: white;
+  padding: 14px;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.checkout-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.cart-empty {
+  color: #778397;
+  text-align: center;
+  padding: 35px 10px;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.error { color: #c03939; }
+
+.back-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: #13865b;
+  text-decoration: none;
+}
+
+@media(max-width:550px) {
+  .cart-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container header-content">
+    <div class="logo">ACCESSORIES <span>STORE</span></div>
+    <a href="index.html">العودة للمتجر ←</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="cart-box">
+
+    <div class="cart-heading">
+      <h2>🛒 سلة المشتريات</h2>
+      <span class="cart-count" id="cartCount">0 منتجات</span>
+    </div>
+
+    <div id="cartItems">
+      <div class="cart-empty">جارٍ تحميل السلة...</div>
+    </div>
+
+    <div class="cart-total">
+      <span>المجموع:</span>
+      <span id="cartTotal">0 ₪</span>
+    </div>
+
+    <button class="checkout-btn" id="checkoutBtn" disabled>
+      إتمام الطلب عبر واتساب
+    </button>
+
+    <div class="message error" id="cartMessage"></div>
+
+  </section>
+
+  <a class="back-link" href="index.html">← متابعة التسوق</a>
+</main>
+
+<script>
+const PHONE = "972522858479";
+const API_URL = "https://accessories-store-api.accessoriesstore.workers.dev";
+const TOKEN_KEY = "accessories_customer_token";
+const CART_KEY = "accessories_cart_v1";
+
+let productsData = [];
+let cart = [];
+
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function loadSavedCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+
+    if (Array.isArray(saved)) {
+      cart = saved.filter(item =>
+        Number.isSafeInteger(Number(item.product_id)) &&
+        Number(item.product_id) > 0 &&
+        Number.isSafeInteger(Number(item.quantity)) &&
+        Number(item.quantity) >= 1 &&
+        Number(item.quantity) <= 99
+      ).map(item => ({
+        product_id: Number(item.product_id),
+        quantity: Number(item.quantity)
+      }));
+    }
+  } catch (error) {
+    cart = [];
+  }
+}
+
+async function apiRequest(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+
+  if (getToken()) {
+    headers.Authorization = "Bearer " + getToken();
+  }
+
+  const result = await fetch(API_URL + path, {
+    ...options,
+    headers
+  });
+
+  const data = await result.json();
+
+  if (!result.ok || data.success === false) {
+    throw new Error(data.error || "حدث خطأ في الاتصال");
+  }
+
+  return data;
+}
+
+function renderCart() {
+  const cartItems = document.getElementById("cartItems");
+  const cartCount = document.getElementById("cartCount");
+  const cartTotal = document.getElementById("cartTotal");
+  const checkoutBtn = document.getElementById("checkoutBtn");
+
+  let total = 0;
+  let count = 0;
+  let html = "";
+
+  cart.forEach(item => {
+    const product = productsData.find(
+      p => Number(p.id) === item.product_id
+    );
+
+    if (!product) {
+      html += `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <strong>منتج غير موجود</strong>
+            <small>قد يكون المنتج قد حُذف من المتجر.</small>
+          </div>
+          <button class="cart-remove"
+            data-cart-remove="${item.product_id}">
+            حذف
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const price = Number(product.price);
+    const available = product.status === "available";
+    const subtotal = price * item.quantity;
+
+    count += item.quantity;
+
+    if (Number.isFinite(price)) {
+      total += subtotal;
+    }
+
+    html += `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <strong>${escapeHTML(product.name)}</strong>
+          <small>
+            ${escapeHTML(product.price)} ₪ × ${item.quantity}
+            ${!available ? " | غير متوفر حالياً" : ""}
+          </small>
+        </div>
+
+        <div class="cart-controls">
+          ${
+            available
+            ? `
+              <button data-cart-minus="${item.product_id}">−</button>
+              <strong>${item.quantity}</strong>
+              <button data-cart-plus="${item.product_id}"
+                ${item.quantity >= 99 ? "disabled" : ""}>+</button>
+            `
+            : ""
+          }
+
+          <button class="cart-remove"
+            data-cart-remove="${item.product_id}">
+            حذف
+          </button>
+        </div>
+      </div>
+    `;
+  });
+
+  cartItems.innerHTML = html ||
+    '<div class="cart-empty">السلة فارغة حالياً. تصفح المنتجات وأضف ما يعجبك.</div>';
+
+  cartCount.textContent = `${count} منتجات`;
+  cartTotal.textContent = `${total.toFixed(2)} ₪`;
+
+  const hasUnavailable = cart.some(item => {
+    const product = productsData.find(
+      p => Number(p.id) === item.product_id
+    );
+
+    return !product || product.status !== "available";
+  });
+
+  checkoutBtn.disabled = cart.length === 0 || hasUnavailable;
+}
+
+document.getElementById("cartItems").addEventListener("click", event => {
+  const plus = event.target.closest("[data-cart-plus]");
+  const minus = event.target.closest("[data-cart-minus]");
+  const remove = event.target.closest("[data-cart-remove]");
+
+  if (plus) {
+    const id = Number(plus.dataset.cartPlus);
+    const item = cart.find(p => p.product_id === id);
+
+    if (item && item.quantity < 99) {
+      item.quantity++;
+    }
+  }
+
+  if (minus) {
+    const id = Number(minus.dataset.cartMinus);
+    const item = cart.find(p => p.product_id === id);
+
+    if (item) {
+      item.quantity--;
+
+      if (item.quantity <= 0) {
+        cart = cart.filter(p => p.product_id !== id);
+      }
+    }
+  }
+
+  if (remove) {
+    const id = Number(remove.dataset.cartRemove);
+    cart = cart.filter(p => p.product_id !== id);
+  }
+
+  saveCart();
+  renderCart();
+});
+
+async function loadProducts() {
+  try {
+    const response = await fetch(API_URL + "/api/products");
+
+    if (!response.ok) {
+      throw new Error("فشل تحميل المنتجات");
+    }
+
+    const data = await response.json();
+    productsData = data.products || [];
+
+    renderCart();
+
+  } catch (error) {
+    document.getElementById("cartItems").innerHTML =
+      '<div class="cart-empty">تعذر تحميل المنتجات حالياً. حدّث الصفحة وحاول مرة أخرى.</div>';
+
+    console.error(error);
+  }
+}
+
+document.getElementById("checkoutBtn").addEventListener("click", async event => {
+  const messageBox = document.getElementById("cartMessage");
+  messageBox.textContent = "";
+
+  if (!getToken()) {
+    messageBox.textContent = "يجب تسجيل الدخول أولاً لإتمام الطلب.";
+    return;
+  }
+
+  if (cart.length === 0) return;
+
+  const items = cart.map(item => ({
+    product_id: item.product_id,
+    quantity: item.quantity
+  }));
+
+  const button = event.currentTarget;
+  const originalText = button.textContent;
+
+  const whatsappWindow = window.open("about:blank", "_blank");
+
+  button.disabled = true;
+  button.textContent = "جارٍ تسجيل الطلب...";
+
+  try {
+    const customerData = await apiRequest("/api/auth/me");
+    const customer = customerData.customer;
+
+    const result = await apiRequest("/api/orders", {
+      method: "POST",
+      body: JSON.stringify({ items })
+    });
+
+    const message =
+      `مرحباً، أريد تأكيد طلبي رقم ${result.order_id}.\n\n` +
+      result.items.map(item =>
+        `• ${item.product_name}\n` +
+        `الكمية: ${item.quantity}\n` +
+        `سعر القطعة: ${item.price} شيكل\n` +
+        `المجموع: ${(item.price * item.quantity).toFixed(2)} شيكل`
+      ).join("\n\n") +
+      `\n\nالمجموع الكلي: ${Number(result.total_amount).toFixed(2)} شيكل` +
+      `\n\nالاسم: ${customer.name || ""}` +
+      `\nالهاتف: ${customer.phone || ""}`;
+
+    const whatsappUrl =
+      "https://wa.me/" + PHONE +
+      "?text=" + encodeURIComponent(message);
+
+    cart = [];
+    saveCart();
+    renderCart();
+
+    if (whatsappWindow) {
+      whatsappWindow.location.href = whatsappUrl;
+    } else {
+      window.location.href = whatsappUrl;
+    }
+
+    alert("تم تسجيل طلبك بنجاح!");
+
+  } catch (error) {
+    if (whatsappWindow) {
+      whatsappWindow.close();
+    }
+
+    messageBox.textContent = error.message;
+
+  } finally {
+    button.textContent = originalText;
+    renderCart();
+  }
+});
+
+loadSavedCart();
+loadProducts();
+</script>
+
+</body>
+</html>
