@@ -783,6 +783,7 @@ async function loadCustomers() {
 }
 
 
+
 function renderCustomers() {
   const tbody = document.getElementById("customersList");
   const search = document.getElementById("customerSearch");
@@ -825,18 +826,19 @@ function renderCustomers() {
     });
 
     const actionTd = document.createElement("td");
-    const button = document.createElement("button");
 
-    button.type = "button";
-    button.textContent = "عرض الطلبات";
+    // زر عرض الطلبات
+    const detailsButton = document.createElement("button");
+    detailsButton.type = "button";
+    detailsButton.textContent = "عرض الطلبات";
 
     let detailsRow = null;
 
-    button.addEventListener("click", async () => {
+    detailsButton.addEventListener("click", async () => {
       if (detailsRow) {
         detailsRow.remove();
         detailsRow = null;
-        button.textContent = "عرض الطلبات";
+        detailsButton.textContent = "عرض الطلبات";
         return;
       }
 
@@ -849,7 +851,7 @@ function renderCustomers() {
       detailsRow.appendChild(detailsCell);
       tr.after(detailsRow);
 
-      button.textContent = "إخفاء الطلبات";
+      detailsButton.textContent = "إخفاء الطلبات";
 
       await loadCustomerOrdersDetails(
         customer.email,
@@ -857,7 +859,65 @@ function renderCustomers() {
       );
     });
 
-    actionTd.appendChild(button);
+    // زر الحظر وفك الحظر
+    const banButton = document.createElement("button");
+    banButton.type = "button";
+
+    banButton.textContent = Number(customer.is_banned) === 1
+      ? "فك الحظر"
+      : "حظر العميل";
+
+    banButton.style.marginRight = "6px";
+
+    banButton.addEventListener("click", async () => {
+      const newStatus = Number(customer.is_banned) !== 1;
+
+      const confirmed = confirm(
+        newStatus
+          ? "هل تريد حظر هذا العميل؟"
+          : "هل تريد فك الحظر عن هذا العميل؟"
+      );
+
+      if (!confirmed) return;
+
+      banButton.disabled = true;
+
+      try {
+        const result = await api("/api/admin/customers/ban", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: customer.email,
+            banned: newStatus
+          })
+        });
+
+        if (!result.success) {
+          throw new Error(result.error || "تعذر تحديث حالة العميل");
+        }
+
+        customer.is_banned = newStatus ? 1 : 0;
+
+        renderCustomers();
+
+        const message = document.getElementById("customersMessage");
+        if (message) {
+          message.textContent = newStatus
+            ? "تم حظر العميل بنجاح"
+            : "تم فك الحظر بنجاح";
+        }
+
+      } catch (error) {
+        alert(error.message || "حدث خطأ أثناء تحديث حالة العميل");
+        banButton.disabled = false;
+      }
+    });
+
+    actionTd.appendChild(detailsButton);
+    actionTd.appendChild(banButton);
+
     tr.appendChild(actionTd);
     tbody.appendChild(tr);
   });
