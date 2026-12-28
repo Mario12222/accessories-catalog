@@ -145,42 +145,23 @@ th { background: #f8fafc; }
 
 <header>
   <strong>ACCESSORIES STORE | الإدارة</strong>
-  <button id="logoutBtn" class="danger hidden">تسجيل الخروج</button>
+  <button id="logoutBtn" class="secondary hidden">العودة إلى المتجر</button>
 </header>
 
 <main>
 
 <section id="loginBox" class="card">
-  <h2>دخول صاحب المتجر</h2>
-
-  <div class="card">
-    <h3>الدخول بحساب الموقع</h3>
-    <p class="small">سجّل الدخول باستخدام بريدك الإلكتروني وكلمة مرور حسابك.</p>
-
-    <form id="customerLoginForm">
-      <label>البريد الإلكتروني</label>
-      <input id="customerEmail" type="email" required autocomplete="email">
-
-      <label>كلمة المرور</label>
-      <input id="customerPassword" type="password" required autocomplete="current-password">
-
-      <button type="submit">دخول بحسابي</button>
-    </form>
-
-    <div id="customerLoginMessage"></div>
-  </div>
-
-  <p class="small">أو استخدم كلمة مرور الإدارة القديمة:</p>
-
-  <form id="loginForm">
-    <label>كلمة مرور الإدارة</label>
-    <input id="password" type="password" required autocomplete="current-password">
-    <button type="submit">دخول بالطريقة القديمة</button>
-  </form>
-
-  <div id="loginMessage"></div>
+  <h2 id="loginTitle">جارٍ التحقق من صلاحيات الحساب...</h2>
+  <p class="small" id="loginMessage">
+    يرجى الانتظار قليلاً.
+  </p>
+  <button
+    type="button"
+    class="secondary"
+    onclick="window.location.href='/'">
+    العودة إلى المتجر
+  </button>
 </section>
-
 <section id="dashboard" class="hidden">
 
   <div class="card">
@@ -255,9 +236,8 @@ th { background: #f8fafc; }
 
 <script>
 const API = "https://accessories-store-management.accessoriesstore.workers.dev";
-const CUSTOMER_API = "https://accessories-store-api.accessoriesstore.workers.dev";
-let adminToken = sessionStorage.getItem("accessories_admin_token") || "";
 
+let adminToken = localStorage.getItem("accessories_customer_token") || "";
 const loginBox = document.getElementById("loginBox");
 const dashboard = document.getElementById("dashboard");
 const logoutBtn = document.getElementById("logoutBtn");
@@ -309,92 +289,14 @@ function showDashboard() {
 }
 
 function logout() {
-  adminToken = "";
-  sessionStorage.removeItem("accessories_admin_token");
-
-  dashboard.classList.add("hidden");
-  logoutBtn.classList.add("hidden");
-  loginBox.classList.remove("hidden");
+  window.location.href = "/";
 }
 
 logoutBtn.addEventListener("click", logout);
 
-document.getElementById("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
 
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("loginMessage");
 
-  message.textContent = "جارٍ تسجيل الدخول...";
-
-  try {
-    const result = await fetch(API + "/api/admin/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password })
-    });
-
-    const data = await result.json();
-
-    if (!result.ok) {
-      throw new Error(data.error || "فشل تسجيل الدخول");
-    }
-
-    adminToken = data.token;
-    sessionStorage.setItem("accessories_admin_token", adminToken);
-
-    document.getElementById("password").value = "";
-    showDashboard();
-
-  } catch (error) {
-    showMessage("loginMessage", error.message, true);
-  }
-});
-document.getElementById("customerLoginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const email = document.getElementById("customerEmail").value.trim();
-  const password = document.getElementById("customerPassword").value;
-  const message = document.getElementById("customerLoginMessage");
-
-  message.textContent = "جارٍ التحقق من الحساب...";
-
-  try {
-    // تسجيل الدخول إلى حساب الموقع
-    const result = await fetch(CUSTOMER_API + "/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ email, password })
-    });
-
-    const data = await result.json();
-
-    if (!result.ok || !data.token) {
-      throw new Error(data.error || "فشل تسجيل الدخول");
-    }
-
-    // استخدام جلسة الحساب للتحقق من صلاحية المدير
-    const previousToken = adminToken;
-    adminToken = data.token;
-
-    try {
-      await api("/api/admin/products");
-    } catch (error) {
-      adminToken = previousToken;
-      throw new Error("هذا الحساب لا يملك صلاحية دخول لوحة الإدارة.");
-    }
-
-    sessionStorage.setItem("accessories_admin_token", adminToken);
-
-    document.getElementById("customerPassword").value = "";
-    showDashboard();
-
-  } catch (error) {
-    showMessage("customerLoginMessage", error.message, true);
-  }
-});
+    
 async function loadProducts() {
   const container = document.getElementById("productsList");
   container.textContent = "جارٍ تحميل المنتجات...";
@@ -627,16 +529,37 @@ async function loadOrders() {
 
 // استعادة جلسة الإدارة من علامة تبويب المتصفح الحالية
 // استعادة جلسة الإدارة والتحقق من صلاحيتها
-if (adminToken) {
-  (async () => {
-    try {
-      await api("/api/admin/products");
-      showDashboard();
-    } catch (error) {
-      logout();
-    }
-  })();
+// التحقق من جلسة صاحب المتجر تلقائياً
+async function checkAdminAccess() {
+  if (!adminToken) {
+    showAccessDenied("يرجى تسجيل الدخول إلى حسابك من المتجر أولاً.");
+    return;
+  }
+
+  try {
+    await api("/api/admin/products");
+    loginBox.classList.add("hidden");
+    showDashboard();
+
+  } catch (error) {
+    showAccessDenied(
+      "ليس لديك صلاحية الدخول إلى لوحة الإدارة. تأكد أنك سجلت الدخول بحساب صاحب المتجر."
+    );
+  }
 }
+
+function showAccessDenied(message) {
+  dashboard.classList.add("hidden");
+  logoutBtn.classList.add("hidden");
+  loginBox.classList.remove("hidden");
+
+  document.getElementById("loginTitle").textContent =
+    "تعذر الدخول إلى لوحة الإدارة";
+
+  showMessage("loginMessage", message, true);
+}
+
+checkAdminAccess();
 </script>
 
 </body>
