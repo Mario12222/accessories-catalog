@@ -713,6 +713,27 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
 });
 
 /* تشغيل الموقع */
+  // استقبال جلسة الدخول بعد تأكيد البريد
+const verificationHash = window.location.hash;
+
+if (verificationHash.startsWith("#session=")) {
+  const sessionToken = decodeURIComponent(
+    verificationHash.substring("#session=".length)
+  );
+
+  if (sessionToken) {
+    localStorage.setItem(
+      "accessories_customer_token",
+      sessionToken
+    );
+
+    history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search
+    );
+  }
+}
 checkLogin();
 loadProducts();
 </script>
