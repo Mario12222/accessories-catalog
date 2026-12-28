@@ -503,7 +503,43 @@ footer p{
 const PHONE = "972522858479";
 const API_URL = "https://accessories-store-api.accessoriesstore.workers.dev";
 const TOKEN_KEY = "accessories_customer_token";
+/* تسجيل زيارات الموقع */
+function trackVisit() {
+  try {
+    const VISITOR_KEY = "accessories_visitor_id";
 
+    let visitorId = localStorage.getItem(VISITOR_KEY);
+
+    if (!visitorId) {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+
+      visitorId = Array.from(bytes, byte =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
+
+      localStorage.setItem(VISITOR_KEY, visitorId);
+    }
+
+    fetch(API_URL + "/api/visits", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        visitor_id: visitorId,
+        page_path: location.pathname
+      }),
+      keepalive: true
+    }).catch(error => {
+      console.error("Visit tracking failed:", error);
+    });
+
+  } catch (error) {
+    console.error("Visit tracking failed:", error);
+  }
+}
+
+trackVisit();
 let productsData = [];
 let currentCategory = "all";
 
