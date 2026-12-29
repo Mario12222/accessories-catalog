@@ -278,6 +278,17 @@ th { background: #f8fafc; }
   font-weight: bold;
   color: #101827;
 }
+  /* تنسيق جدول إدارة الطلبات */
+#ordersSection table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+#ordersSection th,
+#ordersSection td {
+  border: 1px solid #d1d5db;
+  padding: 10px;
+}
 </style>
 </head>
 
@@ -472,6 +483,7 @@ th { background: #f8fafc; }
   <th>العميل</th>
   <th>الهاتف</th>
   <th>تاريخ الطلب</th>
+    <th>وقت الطلب</th>
   <th>تفاصيل المنتجات</th>
   <th>المجموع</th>
   <th>الحالة</th>
@@ -910,9 +922,22 @@ function renderOrders() {
   order.id,
   order.customer_name,
   order.customer_phone,
-  order.created_at
-    ? new Date(order.created_at).toLocaleString("ar")
-    : "غير متوفر"
+ order.created_at
+  ? new Date(
+      /Z$|[+-]\d{2}:\d{2}$/.test(order.created_at)
+        ? order.created_at
+        : order.created_at.replace(" ", "T") + "Z"
+    ).toLocaleString("ar", {
+      timeZone: "Asia/Jerusalem",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    })
+  : "غير متوفر"
 ];
 
 values.forEach(value => {
