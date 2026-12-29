@@ -579,5 +579,11 @@ const pickupMessage = pickupLocation === "طرعان"
   }
 });
 
-loadSavedCart();
-loadProducts();
+const cartScript = document.createElement("script");
+
+cartScript.textContent = `
+  loadSavedCart();
+  loadProducts();
+`;
+
+document.body.appendChild(cartScript);
