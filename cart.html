@@ -546,9 +546,34 @@ const pickupMessage = pickupLocation === "طرعان"
   `\n${pickupMessage}` +
   `\n\nالاسم: ${customer.name || ""}` +
   `\nالهاتف: ${customer.phone || ""}`;
+    const whatsappUrl =
+      "https://wa.me/" + PHONE +
+      "?text=" + encodeURIComponent(message);
+
+    cart = [];
+    saveCart();
+    renderCart();
+
+    if (whatsappWindow) {
+      whatsappWindow.location.href = whatsappUrl;
+    } else {
+      window.location.href = whatsappUrl;
+    }
+
+    alert("تم تسجيل طلبك بنجاح!");
+
+  } catch (error) {
+    if (whatsappWindow) {
+      whatsappWindow.close();
+    }
+
+    messageBox.textContent = error.message;
+
+  } finally {
+    button.textContent = originalText;
+    renderCart();
+  }
+});
+
 loadSavedCart();
 loadProducts();
-</script>
-
-</body>
-</html>
