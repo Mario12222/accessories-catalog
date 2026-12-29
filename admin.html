@@ -202,6 +202,13 @@ th { background: #f8fafc; }
   white-space: nowrap;
   padding-bottom: 7px;
 }
+  #adminMenu button.active {
+  background: #16a078;
+  color: white;
+  border: 2px solid #ffffff;
+  font-weight: bold;
+  box-shadow: 0 0 8px #16a07880;
+}
 #loginBox {
   max-width: 420px;
   margin: 80px auto;
@@ -245,6 +252,7 @@ th { background: #f8fafc; }
 </header>
 
 <nav id="adminMenu" class="hidden">
+  <button onclick="showAdminSection('existingProducts')">المنتجات الموجودة</button>
   <button onclick="showAdminSection('visits')">إحصائيات زوار الموقع</button>
   <button onclick="showAdminSection('customers')">إدارة العملاء</button>
   <button onclick="showAdminSection('manageProducts')">إدارة المنتجات</button>
@@ -455,6 +463,17 @@ const menuBtn = document.getElementById("menuBtn");
 
   Object.values(sections).forEach(id => {
     document.getElementById(id).classList.add("hidden");
+    document.querySelectorAll("#adminMenu button").forEach(button => {
+  button.classList.remove("active");
+});
+
+const activeButton = document.querySelector(
+  `#adminMenu button[onclick="showAdminSection('${section}')"]`
+);
+
+if (activeButton) {
+  activeButton.classList.add("active");
+}
   });
 
   document.getElementById(sections[section]).classList.remove("hidden");
