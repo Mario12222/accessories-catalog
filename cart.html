@@ -462,23 +462,26 @@ document.getElementById("cartItems").addEventListener("click", event => {
 });
 
 async function loadProducts() {
+  console.log("بدأ تحميل المنتجات");
+
   try {
     const response = await fetch(API_URL + "/api/products");
 
-    if (!response.ok) {
-      throw new Error("فشل تحميل المنتجات");
-    }
+    console.log("حالة استجابة المنتجات:", response.status);
 
     const data = await response.json();
+
+    console.log("بيانات المنتجات:", data);
+
     productsData = data.products || [];
 
     renderCart();
 
   } catch (error) {
-    document.getElementById("cartItems").innerHTML =
-      '<div class="cart-empty">تعذر تحميل المنتجات حالياً. حدّث الصفحة وحاول مرة أخرى.</div>';
+    console.error("خطأ تحميل المنتجات:", error);
 
-    console.error(error);
+    document.getElementById("cartItems").innerHTML =
+      '<div class="cart-empty">تعذر تحميل المنتجات. حاول تحديث الصفحة.</div>';
   }
 }
 document.querySelectorAll(".pickup-btn").forEach(button => {
