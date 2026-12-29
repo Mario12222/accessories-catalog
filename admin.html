@@ -668,7 +668,33 @@ async function loadProducts() {
 
       upload.addEventListener("change", async () => {
         if (!upload.files.length) return;
+const deleteBtn = document.createElement("button");
+deleteBtn.type = "button";
+deleteBtn.textContent = "حذف";
+deleteBtn.className = "danger";
 
+deleteBtn.addEventListener("click", async () => {
+  const confirmed = confirm(
+    "هل أنت متأكد من حذف المنتج: " + product.name + "؟"
+  );
+
+  if (!confirmed) return;
+
+  deleteBtn.disabled = true;
+
+  try {
+    await api("/api/admin/products/" + product.id, {
+      method: "DELETE"
+    });
+
+    await loadProducts();
+    alert("تم حذف المنتج بنجاح.");
+
+  } catch (error) {
+    deleteBtn.disabled = false;
+    alert(error.message);
+  }
+});
         const form = new FormData();
         form.append("image", upload.files[0]);
         form.append("productId", product.id);
@@ -688,7 +714,7 @@ async function loadProducts() {
         }
       });
 
-      actions.append(edit, upload);
+      actions.append(edit, deleteBtn, upload);
       item.append(image, title, details, description, actions);
       container.appendChild(item);
     });
@@ -699,6 +725,9 @@ async function loadProducts() {
 }
 
 function editProduct(product) {
+  // الانتقال إلى قسم إدارة المنتجات
+  showAdminSection("manageProducts");
+
   document.getElementById("productId").value = product.id;
   document.getElementById("productName").value = product.name || "";
   document.getElementById("productCategory").value = product.category || "scooter";
@@ -744,7 +773,11 @@ document.getElementById("productForm").addEventListener("submit", async event =>
         body: JSON.stringify(body)
       });
 
-      showMessage("productMessage", "تم تعديل المنتج بنجاح.");
+      resetProductForm();
+      await loadProducts();
+
+      showAdminSection("existingProducts");
+      alert("تم تعديل المنتج بنجاح.");
 
     } else {
       await api("/api/admin/products", {
@@ -753,17 +786,16 @@ document.getElementById("productForm").addEventListener("submit", async event =>
         body: JSON.stringify(body)
       });
 
+      resetProductForm();
+      await loadProducts();
+
       showMessage("productMessage", "تمت إضافة المنتج بنجاح.");
     }
-
-    resetProductForm();
-    loadProducts();
 
   } catch (error) {
     showMessage("productMessage", error.message, true);
   }
 });
-
 
 
 let allOrders = [];
