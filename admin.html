@@ -161,19 +161,42 @@ th { background: #f8fafc; }
 }
  #adminMenu {
   position: fixed;
-  top: calc(35% + 35px);
+  top: calc(25% + 40px);
   right: 15px;
   z-index: 999;
   background: #101827;
-  padding: 12px;
-  width: 220px;
+  padding: 15px;
+  width: 245px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 11px;
   border-radius: 12px;
   box-shadow: 0 5px 20px #00000030;
 }
 
+#adminMenu::before {
+  content: "التحكم";
+  color: white;
+  font-weight: bold;
+  font-size: 19px;
+  text-align: center;
+  padding: 7px;
+}
+
+#adminMenu button {
+  width: 100%;
+  min-height: 48px;
+  text-align: right;
+  background: #263449;
+  font-size: 16px;
+  padding: 13px;
+  margin: 0;
+  border-radius: 9px;
+}
+
+#adminMenu button:hover {
+  background: #15803d;
+}
 #adminMenu::before {
   content: "التحكم";
   color: white;
@@ -477,6 +500,15 @@ const logoutBtn = document.getElementById("logoutBtn");
 const adminMenu = document.getElementById("adminMenu");
 const menuBtn = document.getElementById("menuBtn");
   menuBtn.addEventListener("click", () => {
+    // إغلاق قائمة التحكم عند الضغط خارجها
+document.addEventListener("click", event => {
+  if (
+    !adminMenu.contains(event.target) &&
+    !menuBtn.contains(event.target)
+  ) {
+    adminMenu.classList.add("hidden");
+  }
+});
   adminMenu.classList.toggle("hidden");
 });
 function showAdminSection(section) {
