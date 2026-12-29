@@ -123,7 +123,25 @@ main { padding: 35px 0; }
   font-weight: bold;
   margin: 22px 0;
 }
+.pickup-location {
+  margin: 20px 0;
+}
 
+.pickup-location label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.pickup-location select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 9px;
+  font-size: 15px;
+  background: white;
+  color: #202b3c;
+}
 .checkout-btn {
   width: 100%;
   border: 0;
@@ -195,7 +213,15 @@ main { padding: 35px 0; }
       <span>المجموع:</span>
       <span id="cartTotal">0 ₪</span>
     </div>
+<div class="pickup-location">
+  <label for="pickupLocation">📍 اختر مكان الاستلام:</label>
 
+  <select id="pickupLocation" required>
+    <option value="">-- اختر مكان الاستلام --</option>
+    <option value="طرعان">طرعان</option>
+    <option value="كفر كنا">كفر كنا</option>
+  </select>
+</div>
     <button class="checkout-btn" id="checkoutBtn" disabled>
       إتمام الطلب عبر واتساب
     </button>
@@ -428,7 +454,13 @@ async function loadProducts() {
 document.getElementById("checkoutBtn").addEventListener("click", async event => {
   const messageBox = document.getElementById("cartMessage");
   messageBox.textContent = "";
+const pickupLocation = document.getElementById("pickupLocation").value;
 
+if (!pickupLocation) {
+  messageBox.textContent = "يرجى اختيار مكان الاستلام قبل إتمام الطلب.";
+  document.getElementById("pickupLocation").focus();
+  return;
+}
   if (!getToken()) {
     messageBox.textContent = "يجب تسجيل الدخول أولاً لإتمام الطلب.";
     return;
@@ -457,48 +489,22 @@ document.getElementById("checkoutBtn").addEventListener("click", async event => 
       method: "POST",
       body: JSON.stringify({ items })
     });
-
-    const message =
-      `مرحباً، أريد تأكيد طلبي رقم ${result.order_id}.\n\n` +
-      result.items.map(item =>
-        `• ${item.product_name}\n` +
-        `الكمية: ${item.quantity}\n` +
-        `سعر القطعة: ${item.price} شيكل\n` +
-        `المجموع: ${(item.price * item.quantity).toFixed(2)} شيكل`
-      ).join("\n\n") +
-      `\n\nالمجموع الكلي: ${Number(result.total_amount).toFixed(2)} شيكل` +
-      `\n\nالاسم: ${customer.name || ""}` +
-      `\nالهاتف: ${customer.phone || ""}`;
-
-    const whatsappUrl =
-      "https://wa.me/" + PHONE +
-      "?text=" + encodeURIComponent(message);
-
-    cart = [];
-    saveCart();
-    renderCart();
-
-    if (whatsappWindow) {
-      whatsappWindow.location.href = whatsappUrl;
-    } else {
-      window.location.href = whatsappUrl;
-    }
-
-    alert("تم تسجيل طلبك بنجاح!");
-
-  } catch (error) {
-    if (whatsappWindow) {
-      whatsappWindow.close();
-    }
-
-    messageBox.textContent = error.message;
-
-  } finally {
-    button.textContent = originalText;
-    renderCart();
-  }
-});
-
+const pickupMessage = pickupLocation === "طرعان"
+  ? "أرغب باستلام طلبي من طرعان."
+  : "أرغب باستلام طلبي من كفر كنا.";
+   const message =
+  `مرحباً، أريد تأكيد طلبي رقم ${result.order_id}.\n\n` +
+  result.items.map(item =>
+    `• ${item.product_name}\n` +
+    `الكمية: ${item.quantity}\n` +
+    `سعر القطعة: ${item.price} شيكل\n` +
+    `المجموع: ${(item.price * item.quantity).toFixed(2)} شيكل`
+  ).join("\n\n") +
+  `\n\nالمجموع الكلي: ${Number(result.total_amount).toFixed(2)} شيكل` +
+  `\n\nمكان الاستلام: ${pickupLocation}` +
+  `\n${pickupMessage}` +
+  `\n\nالاسم: ${customer.name || ""}` +
+  `\nالهاتف: ${customer.phone || ""}`;
 loadSavedCart();
 loadProducts();
 </script>
