@@ -133,14 +133,41 @@ main { padding: 35px 0; }
   margin-bottom: 10px;
 }
 
-.pickup-location select {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #d1d5db;
+.pickup-location {
+  margin: 20px 0;
+}
+
+.pickup-location label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.pickup-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.pickup-btn {
+  flex: 1;
+  padding: 14px;
+  background: #2563eb;
+  color: white;
+  border: 2px solid #1d4ed8;
   border-radius: 9px;
-  font-size: 15px;
-  background: white;
-  color: #202b3c;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pickup-btn:hover {
+  background: #1d4ed8;
+}
+
+.pickup-btn.selected {
+  background: #1e40af;
+  border-color: #172554;
+  box-shadow: 0 0 0 2px #93c5fd;
 }
 .checkout-btn {
   width: 100%;
@@ -214,13 +241,17 @@ main { padding: 35px 0; }
       <span id="cartTotal">0 ₪</span>
     </div>
 <div class="pickup-location">
-  <label for="pickupLocation">📍 اختر مكان الاستلام:</label>
+  <label>📍 اختر مكان الاستلام:</label>
 
-  <select id="pickupLocation" required>
-    <option value="">-- اختر مكان الاستلام --</option>
-    <option value="طرعان">طرعان</option>
-    <option value="كفر كنا">كفر كنا</option>
-  </select>
+  <div class="pickup-buttons">
+    <button type="button" class="pickup-btn" data-location="طرعان">
+      طرعان
+    </button>
+
+    <button type="button" class="pickup-btn" data-location="كفر كنا">
+      كفر كنا
+    </button>
+  </div>
 </div>
     <button class="checkout-btn" id="checkoutBtn" disabled>
       إتمام الطلب عبر واتساب
@@ -450,15 +481,25 @@ async function loadProducts() {
     console.error(error);
   }
 }
+document.querySelectorAll(".pickup-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".pickup-btn").forEach(btn => {
+      btn.classList.remove("selected");
+    });
 
+    button.classList.add("selected");
+  });
+});
 document.getElementById("checkoutBtn").addEventListener("click", async event => {
   const messageBox = document.getElementById("cartMessage");
   messageBox.textContent = "";
-const pickupLocation = document.getElementById("pickupLocation").value;
-
+const pickupLocation = document.querySelector(".pickup-btn.selected")?.dataset.location || "";
 if (!pickupLocation) {
   messageBox.textContent = "يرجى اختيار مكان الاستلام قبل إتمام الطلب.";
-  document.getElementById("pickupLocation").focus();
+  document.querySelector(".pickup-buttons").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
   return;
 }
   if (!getToken()) {
