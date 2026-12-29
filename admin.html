@@ -659,15 +659,8 @@ async function loadProducts() {
 
       const edit = document.createElement("button");
       edit.textContent = "تعديل";
-      edit.addEventListener("click", () => editProduct(product));
-
-      const upload = document.createElement("input");
-      upload.type = "file";
-      upload.accept = "image/jpeg,image/png,image/webp,image/gif";
-      upload.title = "اختر صورة جديدة";
-
-      upload.addEventListener("change", async () => {
-        if (!upload.files.length) return;
+    edit.addEventListener("click", () => editProduct(product));
+      // زر الحذف
 const deleteBtn = document.createElement("button");
 deleteBtn.type = "button";
 deleteBtn.textContent = "حذف";
@@ -695,6 +688,14 @@ deleteBtn.addEventListener("click", async () => {
     alert(error.message);
   }
 });
+      const upload = document.createElement("input");
+      upload.type = "file";
+      upload.accept = "image/jpeg,image/png,image/webp,image/gif";
+      upload.title = "اختر صورة جديدة";
+
+      upload.addEventListener("change", async () => {
+        if (!upload.files.length) return;
+
         const form = new FormData();
         form.append("image", upload.files[0]);
         form.append("productId", product.id);
