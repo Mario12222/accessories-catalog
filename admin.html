@@ -141,10 +141,10 @@ th { background: #f8fafc; }
 .brand span {
   color: #35d6a4;
 }
-  #adminMenu {
+ #adminMenu {
   position: fixed;
-  top: 75px;
-  right: 20px;
+  top: calc(35% + 35px);
+  right: 15px;
   z-index: 999;
   background: #101827;
   padding: 12px;
@@ -156,17 +156,17 @@ th { background: #f8fafc; }
   box-shadow: 0 5px 20px #00000030;
 }
 
+#adminMenu::before {
+  content: "التحكم";
+  color: white;
+  font-weight: bold;
+  text-align: center;
+  padding: 5px;
+}
+
 #adminMenu button {
   width: 100%;
   text-align: right;
-  margin: 0;
-}
-
-#adminMenu.hidden {
-  display: none !important;
-}
-
-#adminMenu button {
   background: #263449;
   margin: 0;
 }
@@ -175,9 +175,12 @@ th { background: #f8fafc; }
   background: #15803d;
 }
 
+#adminMenu.hidden {
+  display: none !important;
+}
 #menuBtn {
   position: fixed;
-  top: 50%;
+  top: 35%;
   right: 15px;
   transform: translateY(-50%);
   z-index: 1000;
