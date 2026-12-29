@@ -999,16 +999,12 @@ values.forEach(value => {
       select.appendChild(option);
     });
 
-   // الحفاظ على حالة الطلب القديمة إن وجدت
-if (order.status && !statuses.some(([value]) => value === order.status)) {
-  const oldOption = document.createElement("option");
-  oldOption.value = order.status;
-  oldOption.textContent = "الحالة السابقة: " + order.status;
-  select.appendChild(oldOption);
-}
+  
 
 // تحديد الحالة الحالية للطلب
-select.value = order.status || "received";
+select.value = statuses.some(([value]) => value === order.status)
+  ? order.status
+  : "not_received";
     statusCell.appendChild(select);
     tr.appendChild(statusCell);
 
