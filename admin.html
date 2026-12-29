@@ -470,8 +470,8 @@ th { background: #f8fafc; }
 <tr>
   <th>رقم الطلب</th>
   <th>العميل</th>
-  <th>البريد</th>
   <th>الهاتف</th>
+  <th>تاريخ الطلب</th>
   <th>تفاصيل المنتجات</th>
   <th>المجموع</th>
   <th>الحالة</th>
@@ -906,18 +906,20 @@ function renderOrders() {
     const tr = document.createElement("tr");
 
     // بيانات العميل
-    const values = [
-      order.id,
-      order.customer_name,
-      order.customer_email,
-      order.customer_phone
-    ];
+   const values = [
+  order.id,
+  order.customer_name,
+  order.customer_phone,
+  order.created_at
+    ? new Date(order.created_at).toLocaleString("ar")
+    : "غير متوفر"
+];
 
-    values.forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = value ?? "-";
-      tr.appendChild(td);
-    });
+values.forEach(value => {
+  const td = document.createElement("td");
+  td.textContent = value ?? "-";
+  tr.appendChild(td);
+});
 
     // تفاصيل المنتجات والكميات
     const itemsCell = document.createElement("td");
