@@ -141,6 +141,32 @@ th { background: #f8fafc; }
 .brand span {
   color: #35d6a4;
 }
+  #adminMenu {
+  background: #101827;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+#adminMenu.hidden {
+  display: none !important;
+}
+
+#adminMenu button {
+  background: #263449;
+  margin: 0;
+}
+
+#adminMenu button:hover {
+  background: #15803d;
+}
+
+#menuBtn {
+  font-size: 22px;
+  padding: 7px 14px;
+}
 #loginBox {
   max-width: 420px;
   margin: 80px auto;
@@ -176,9 +202,19 @@ th { background: #f8fafc; }
 
 <header>
   <strong class="brand">SHOP<span>ORA</span> | الإدارة</strong>
-  <button id="logoutBtn" class="secondary hidden">العودة إلى المتجر</button>
+
+  <div>
+    <button id="menuBtn" class="secondary hidden" type="button">☰</button>
+    <button id="logoutBtn" class="secondary hidden">العودة إلى المتجر</button>
+  </div>
 </header>
 
+<nav id="adminMenu" class="hidden">
+  <button onclick="showAdminSection('visits')">إحصائيات زوار الموقع</button>
+  <button onclick="showAdminSection('customers')">إدارة العملاء</button>
+  <button onclick="showAdminSection('manageProducts')">إدارة المنتجات</button>
+  <button onclick="showAdminSection('orders')">إدارة الطلبات</button>
+</nav>
 <main>
 
 <section id="loginBox" class="card">
