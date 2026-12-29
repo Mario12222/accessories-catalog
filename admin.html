@@ -452,7 +452,7 @@ const dashboard = document.getElementById("dashboard");
 const logoutBtn = document.getElementById("logoutBtn");
 const adminMenu = document.getElementById("adminMenu");
 const menuBtn = document.getElementById("menuBtn");
-  function showAdminSection(section) {
+function showAdminSection(section) {
   const sections = {
     visits: "visitsSection",
     customers: "customersSection",
@@ -463,27 +463,25 @@ const menuBtn = document.getElementById("menuBtn");
 
   Object.values(sections).forEach(id => {
     document.getElementById(id).classList.add("hidden");
-    document.querySelectorAll("#adminMenu button").forEach(button => {
-  button.classList.remove("active");
-});
-
-const activeButton = document.querySelector(
-  `#adminMenu button[onclick="showAdminSection('${section}')"]`
-);
-
-if (activeButton) {
-  activeButton.classList.add("active");
-}
   });
 
   document.getElementById(sections[section]).classList.remove("hidden");
+
+  document.querySelectorAll("#adminMenu button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const activeButton = document.querySelector(
+    `#adminMenu button[onclick="showAdminSection('${section}')"]`
+  );
+
+  if (activeButton) {
+    activeButton.classList.add("active");
+  }
+
   adminMenu.classList.add("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
-menuBtn.addEventListener("click", () => {
-  adminMenu.classList.toggle("hidden");
-});
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
