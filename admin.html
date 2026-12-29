@@ -699,7 +699,7 @@ deleteBtn.addEventListener("click", async () => {
     });
 
     await loadProducts();
-    alert("تم حذف المنتج بنجاح.");
+    showMessage("productMessage", "تم حذف المنتج بنجاح.");
 
   } catch (error) {
     deleteBtn.disabled = false;
@@ -796,7 +796,14 @@ document.getElementById("productForm").addEventListener("submit", async event =>
       await loadProducts();
 
       showAdminSection("existingProducts");
-      alert("تم تعديل المنتج بنجاح.");
+      const notice = document.createElement("div");
+notice.className = "message";
+notice.textContent = "تم تعديل المنتج بنجاح.";
+
+const productsSection = document.getElementById("existingProductsSection");
+productsSection.insertBefore(notice, productsSection.children[1]);
+
+setTimeout(() => notice.remove(), 3000);
 
     } else {
       await api("/api/admin/products", {
