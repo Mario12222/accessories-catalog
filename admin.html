@@ -458,6 +458,9 @@ const dashboard = document.getElementById("dashboard");
 const logoutBtn = document.getElementById("logoutBtn");
 const adminMenu = document.getElementById("adminMenu");
 const menuBtn = document.getElementById("menuBtn");
+  menuBtn.addEventListener("click", () => {
+  adminMenu.classList.toggle("hidden");
+});
 function showAdminSection(section) {
   const sections = {
     visits: "visitsSection",
@@ -764,7 +767,7 @@ document.getElementById("productForm").addEventListener("submit", async event =>
 
 
 let allOrders = [];
-
+let allCustomers = [];
 async function loadOrders() {
   const tbody = document.getElementById("ordersList");
   const searchInput = document.getElementById("orderSearch");
@@ -861,14 +864,11 @@ function renderOrders() {
     const statusCell = document.createElement("td");
     const select = document.createElement("select");
 
-    const statuses = [
-      ["new", "جديد"],
-      ["confirmed", "تم التأكيد"],
-      ["completed", "مكتمل"],
-      ["received", "مستلمة"],
-      ["not_received", "غير مستلمة"],
-      ["cancelled", "ملغي"]
-    ];
+   const statuses = [
+  ["received", "مستلمة"],
+  ["not_received", "غير مستلمة"],
+  ["cancelled", "ملغية"]
+];
 
     statuses.forEach(([value, label]) => {
       const option = document.createElement("option");
@@ -877,7 +877,16 @@ function renderOrders() {
       select.appendChild(option);
     });
 
-    select.value = order.status || "new";
+   // الحفاظ على حالة الطلب القديمة إن وجدت
+if (order.status && !statuses.some(([value]) => value === order.status)) {
+  const oldOption = document.createElement("option");
+  oldOption.value = order.status;
+  oldOption.textContent = "الحالة السابقة: " + order.status;
+  select.appendChild(oldOption);
+}
+
+// تحديد الحالة الحالية للطلب
+select.value = order.status || "received";
     statusCell.appendChild(select);
     tr.appendChild(statusCell);
 
@@ -914,156 +923,6 @@ function renderOrders() {
   });
 }
 
-let allOrders = [];
-
-async function loadOrders() {
-  const tbody = document.getElementById("ordersList");
-  const searchInput = document.getElementById("orderSearch");
-
-  tbody.innerHTML = "<tr><td colspan='8'>جارٍ تحميل الطلبات...</td></tr>";
-
-  // تشغيل البحث أثناء الكتابة
-  searchInput.oninput = renderOrders;
-
-  try {
-    const data = await api("/api/admin/orders");
-
-    allOrders = data.orders || [];
-
-    renderOrders();
-
-  } catch (error) {
-    tbody.innerHTML = "";
-    showMessage("ordersMessage", error.message, true);
-  }
-}
-
-function renderOrders() {
-  const tbody = document.getElementById("ordersList");
-  const searchInput = document.getElementById("orderSearch");
-
-  const searchTerm = searchInput.value.trim();
-
-  // تصفية الطلبات حسب رقم الطلب
-  const filteredOrders = allOrders.filter(order =>
-    String(order.id).includes(searchTerm)
-  );
-
-  tbody.innerHTML = "";
-
-  if (!filteredOrders.length) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="8">لا توجد طلبات بهذا الرقم.</td>
-      </tr>
-    `;
-    return;
-  }
-
-  filteredOrders.forEach(order => {
-    const tr = document.createElement("tr");
-
-    // بيانات العميل
-    const values = [
-      order.id,
-      order.customer_name,
-      order.customer_email,
-      order.customer_phone
-    ];
-
-    values.forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = value ?? "-";
-      tr.appendChild(td);
-    });
-
-    // تفاصيل المنتجات والكميات
-    const itemsCell = document.createElement("td");
-    const items = Array.isArray(order.items) ? order.items : [];
-
-    if (items.length) {
-      items.forEach(item => {
-        const line = document.createElement("div");
-        line.style.marginBottom = "8px";
-
-        line.textContent =
-          (item.product_name || "منتج") +
-          " × " + Number(item.quantity || 1) +
-          " | سعر القطعة: " + Number(item.price).toFixed(2);
-
-        itemsCell.appendChild(line);
-      });
-    } else {
-      itemsCell.textContent = order.product_name || "-";
-    }
-
-    tr.appendChild(itemsCell);
-
-    // المجموع الكلي
-    const totalCell = document.createElement("td");
-    const total = Number(order.total_amount ?? order.price ?? 0);
-
-    totalCell.textContent = total.toFixed(2);
-    totalCell.style.fontWeight = "bold";
-
-    tr.appendChild(totalCell);
-
-    // حالة الطلب
-    const statusCell = document.createElement("td");
-    const select = document.createElement("select");
-
-    const statuses = [
-      ["new", "جديد"],
-      ["confirmed", "تم التأكيد"],
-      ["completed", "مكتمل"],
-      ["received", "مستلمة"],
-      ["not_received", "غير مستلمة"],
-      ["cancelled", "ملغي"]
-    ];
-
-    statuses.forEach(([value, label]) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      select.appendChild(option);
-    });
-
-    select.value = order.status || "new";
-    statusCell.appendChild(select);
-    tr.appendChild(statusCell);
-
-    // زر حفظ الحالة
-    const buttonCell = document.createElement("td");
-    const button = document.createElement("button");
-
-    button.textContent = "حفظ";
-
-    button.addEventListener("click", async () => {
-      try {
-        await api("/api/admin/orders/" + order.id, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: select.value })
-        });
-
-        order.status = select.value;
-
-        showMessage(
-          "ordersMessage",
-          "تم تحديث حالة الطلب رقم " + order.id
-        );
-
-      } catch (error) {
-        showMessage("ordersMessage", error.message, true);
-      }
-    });
-
-    buttonCell.appendChild(button);
-    tr.appendChild(buttonCell);
-
-    tbody.appendChild(tr);
-  });
-}
 
 
 async function loadCustomers() {
@@ -1106,7 +965,6 @@ function renderCustomers() {
     String(customer.name || "").toLowerCase().includes(query) ||
     String(customer.email || "").toLowerCase().includes(query)
   );
-
   if (filtered.length === 0) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
@@ -1232,7 +1090,7 @@ function renderCustomers() {
     tbody.appendChild(tr);
   });
 }
-
+document.getElementById("customerSearch").addEventListener("input", renderCustomers);
 async function loadCustomerOrdersDetails(email, container) {
   container.textContent = "جارٍ تحميل الطلبات...";
 
