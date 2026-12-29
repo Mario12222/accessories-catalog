@@ -407,7 +407,29 @@ let adminToken = localStorage.getItem("accessories_customer_token") || "";
 const loginBox = document.getElementById("loginBox");
 const dashboard = document.getElementById("dashboard");
 const logoutBtn = document.getElementById("logoutBtn");
+const adminMenu = document.getElementById("adminMenu");
+const menuBtn = document.getElementById("menuBtn");
+  function showAdminSection(section) {
+  const sections = {
+    visits: "visitsSection",
+    customers: "customersSection",
+    manageProducts: "manageProductsSection",
+    orders: "ordersSection",
+    existingProducts: "existingProductsSection"
+  };
 
+  Object.values(sections).forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  document.getElementById(sections[section]).classList.remove("hidden");
+  adminMenu.classList.add("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+menuBtn.addEventListener("click", () => {
+  adminMenu.classList.toggle("hidden");
+});
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -515,7 +537,11 @@ function showDashboard() {
   loginBox.classList.add("hidden");
   dashboard.classList.remove("hidden");
   logoutBtn.classList.remove("hidden");
- loadVisits();
+  menuBtn.classList.remove("hidden");
+
+  showAdminSection("existingProducts");
+
+  loadVisits();
   loadProducts();
   loadOrders();
   loadCustomers();
@@ -1080,6 +1106,8 @@ async function checkAdminAccess() {
 function showAccessDenied(message) {
   dashboard.classList.add("hidden");
   logoutBtn.classList.add("hidden");
+  menuBtn.classList.add("hidden");
+adminMenu.classList.add("hidden");
   loginBox.classList.remove("hidden");
 
   document.getElementById("loginTitle").textContent =
