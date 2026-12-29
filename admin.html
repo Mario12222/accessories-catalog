@@ -874,7 +874,7 @@ async function loadOrders() {
   const tbody = document.getElementById("ordersList");
   const searchInput = document.getElementById("orderSearch");
 
-  tbody.innerHTML = "<tr><td colspan='8'>جارٍ تحميل الطلبات...</td></tr>";
+  tbody.innerHTML = "<tr><td colspan='9'>جارٍ تحميل الطلبات...</td></tr>";
 
   // تشغيل البحث أثناء الكتابة
   searchInput.oninput = renderOrders;
@@ -917,27 +917,33 @@ function renderOrders() {
   filteredOrders.forEach(order => {
     const tr = document.createElement("tr");
 
-    // بيانات العميل
-   const values = [
-  order.id,
-  order.customer_name,
-  order.customer_phone,
- order.created_at
+  // بيانات العميل والتاريخ والوقت
+const orderDate = order.created_at
   ? new Date(
       /Z$|[+-]\d{2}:\d{2}$/.test(order.created_at)
         ? order.created_at
         : order.created_at.replace(" ", "T") + "Z"
-    ).toLocaleString("ar", {
-      timeZone: "Asia/Jerusalem",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false
-    })
-  : "غير متوفر"
+    )
+  : null;
+
+const values = [
+  order.id,
+  order.customer_name,
+  order.customer_phone,
+  orderDate && !isNaN(orderDate.getTime())
+    ? orderDate.toLocaleDateString("ar", {
+        timeZone: "Asia/Jerusalem"
+      })
+    : "غير متوفر",
+  orderDate && !isNaN(orderDate.getTime())
+    ? orderDate.toLocaleTimeString("ar", {
+        timeZone: "Asia/Jerusalem",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      })
+    : "غير متوفر"
 ];
 
 values.forEach(value => {
@@ -945,7 +951,6 @@ values.forEach(value => {
   td.textContent = value ?? "-";
   tr.appendChild(td);
 });
-
     // تفاصيل المنتجات والكميات
     const itemsCell = document.createElement("td");
     const items = Array.isArray(order.items) ? order.items : [];
