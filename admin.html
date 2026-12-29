@@ -142,12 +142,24 @@ th { background: #f8fafc; }
   color: #35d6a4;
 }
   #adminMenu {
+  position: fixed;
+  top: 75px;
+  right: 20px;
+  z-index: 999;
   background: #101827;
-  padding: 12px 20px;
+  padding: 12px;
+  width: 220px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
-  justify-content: flex-start;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px #00000030;
+}
+
+#adminMenu button {
+  width: 100%;
+  text-align: right;
+  margin: 0;
 }
 
 #adminMenu.hidden {
@@ -164,8 +176,14 @@ th { background: #f8fafc; }
 }
 
 #menuBtn {
-  font-size: 22px;
-  padding: 7px 14px;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  font-size: 24px;
+  padding: 10px 15px;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #00000030;
 }
 #loginBox {
   max-width: 420px;
