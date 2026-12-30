@@ -379,14 +379,29 @@ function renderCart() {
       html += `
         <div class="cart-item">
           <div class="cart-item-info">
-            <strong>منتج غير موجود</strong>
-            <small>قد يكون المنتج قد حُذف من المتجر.</small>
-          </div>
-          <button class="cart-remove"
-            data-cart-remove="${item.product_id}">
-            حذف
-          </button>
-        </div>
+
+  <a
+    href="index.html?product=${encodeURIComponent(product.id)}"
+    class="cart-product-link cart-product-info"
+  >
+    ${product.image ? `
+      <img
+        src="${escapeHTML(product.image)}"
+        alt="${escapeHTML(product.name)}"
+        class="cart-product-image"
+        onerror="this.remove()"
+      >
+    ` : ""}
+
+    <strong>${escapeHTML(product.name)}</strong>
+  </a>
+
+  <small>
+    ${escapeHTML(product.price)} ₪ × ${item.quantity}
+    ${!available ? " | غير متوفر حالياً" : ""}
+  </small>
+
+</div>
       `;
       return;
     }
