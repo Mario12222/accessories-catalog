@@ -379,7 +379,6 @@ function renderCart() {
       html += `
         <div class="cart-item">
           <div class="cart-item-info">
-
   <a
     href="index.html?product=${encodeURIComponent(product.id)}"
     class="cart-product-link cart-product-info"
@@ -400,53 +399,7 @@ function renderCart() {
     ${escapeHTML(product.price)} ₪ × ${item.quantity}
     ${!available ? " | غير متوفر حالياً" : ""}
   </small>
-
 </div>
-      `;
-      return;
-    }
-
-    const price = Number(product.price);
-    const available = product.status === "available";
-    const subtotal = price * item.quantity;
-
-    count += item.quantity;
-
-    if (Number.isFinite(price)) {
-      total += subtotal;
-    }
-
-    html += `
-      <div class="cart-item">
-        <div class="cart-item-info">
-  <a
-  href="index.html?product=${encodeURIComponent(product.id)}"
-  class="cart-product-link cart-product-info"
->
-  ${product.image ? `
-    <img
-      src="${escapeHTML(product.image)}"
-      alt="${escapeHTML(product.name)}"
-      class="cart-product-image"
-      onerror="this.remove()"
-    >
-  ` : ""}
-
-  <strong>${escapeHTML(product.name)}</strong>
-</a>
-    <a
-      href="index.html?product=${encodeURIComponent(product.id)}"
-      class="cart-product-link"
-    >
-      ${escapeHTML(product.name)}
-    </a>
-  </strong>
-</div>
-          <small>
-            ${escapeHTML(product.price)} ₪ × ${item.quantity}
-            ${!available ? " | غير متوفر حالياً" : ""}
-          </small>
-        </div>
 
         <div class="cart-controls">
           ${
