@@ -1148,6 +1148,27 @@ async function loadProducts() {
    productsData = data.products || [];
 renderProducts();
 renderCart();
+
+// فتح تفاصيل المنتج إذا وصلنا من صفحة السلة
+const params = new URLSearchParams(window.location.search);
+const productId = Number(params.get("product"));
+
+if (productId > 0) {
+  const productExists = productsData.some(
+    product => Number(product.id) === productId
+  );
+
+  if (productExists) {
+    openProductDetails(productId);
+
+    // إزالة رقم المنتج من الرابط بعد فتح التفاصيل
+    history.replaceState(
+      {},
+      document.title,
+      window.location.pathname
+    );
+  }
+}
   } catch (error) {
     console.error(error);
     productsContainer.innerHTML =
