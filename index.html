@@ -1252,11 +1252,15 @@ function openProductDetails(productId) {
 
   if (!product) return;
 
-  document.getElementById("detailsImage").src =
-    product.image || "";
+ const detailsImage = document.getElementById("detailsImage");
 
-  document.getElementById("detailsImage").alt =
-    product.name || "صورة المنتج";
+if (product.image && /^https?:\/\//i.test(product.image)) {
+  detailsImage.src = product.image;
+  detailsImage.style.display = "block";
+} else {
+  detailsImage.removeAttribute("src");
+  detailsImage.style.display = "none";
+}
 
   document.getElementById("detailsName").textContent =
     product.name || "";
