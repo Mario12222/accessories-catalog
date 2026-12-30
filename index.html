@@ -1519,10 +1519,9 @@ function showGalleryImage(index, direction = null) {
   const thumbnails = document.getElementById("galleryThumbnails");
   const incoming = document.getElementById("galleryIncoming");
 
-  const moveDirection = direction !== null
-    ? direction
-    : (index > currentGalleryIndex ? -1 : 1);
-
+ const moveDirection = direction !== null
+  ? direction
+  : (index > currentGalleryIndex ? 1 : -1);
   galleryAnimating = true;
 
   incoming.src = galleryImages[nextIndex];
