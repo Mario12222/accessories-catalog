@@ -235,16 +235,100 @@ header{background:var(--dark);color:white;padding:28px 0}
   padding: 25px;
 }
 
+/* معرض صور المنتج */
+.product-gallery {
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.gallery-main {
+  position: relative;
+  background: #f8fafc;
+  border: 1px solid #e7ebf0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
 .details-image {
   display: block;
   width: 100%;
   height: 450px;
   object-fit: contain;
   background: white;
-  border-radius: 12px;
-  margin-bottom: 25px;
-  padding-bottom: 20px;
-  border-bottom: 2px solid #e7ebf0;
+  padding: 15px;
+}
+
+.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #101827dd;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.gallery-arrow:hover {
+  background: #16a078;
+}
+
+.gallery-prev {
+  right: 12px;
+}
+
+.gallery-next {
+  left: 12px;
+}
+
+.gallery-thumbnails {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 13px 2px;
+}
+
+.gallery-thumb {
+  flex: 0 0 82px;
+  width: 82px;
+  height: 75px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: white;
+  padding: 3px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gallery-thumb.active {
+  border-color: #16a078;
+}
+
+@media(max-width:750px) {
+  .details-image {
+    height: 300px;
+  }
+
+  .gallery-thumb {
+    flex-basis: 70px;
+    width: 70px;
+    height: 65px;
+  }
+
+  .gallery-arrow {
+    width: 36px;
+    height: 36px;
+  }
 }
 .product-details-content h2 {
   font-size: 25px;
@@ -606,9 +690,27 @@ footer p{
       ➜ الرجوع إلى المنتجات
     </button>
 
-    <div class="product-details-box">
-      <img id="detailsImage" class="details-image" src="" alt="">
+   <div class="product-details-box">
+  <div class="product-gallery">
+  <div class="gallery-main">
 
+    <img id="detailsImage" class="details-image" src="" alt="">
+
+    <button type="button"
+      class="gallery-arrow gallery-prev"
+      id="galleryPrev"
+      aria-label="الصورة السابقة">›</button>
+
+    <button type="button"
+      class="gallery-arrow gallery-next"
+      id="galleryNext"
+      aria-label="الصورة التالية">‹</button>
+
+  </div>
+
+  <div class="gallery-thumbnails" id="galleryThumbnails"></div>
+
+</div>
       <div class="product-details-content">
         <h2 id="detailsName"></h2>
         <span id="detailsStatus" class="status"></span>
@@ -1245,6 +1347,47 @@ productsContainer.addEventListener("click", event => {
   }
 });
 
+/* معرض صور المنتج */
+let galleryImages = [];
+let currentGalleryIndex = 0;
+
+function showGalleryImage(index) {
+  if (!galleryImages.length) return;
+
+  currentGalleryIndex =
+    (index + galleryImages.length) % galleryImages.length;
+
+  const detailsImage = document.getElementById("detailsImage");
+  const thumbnails = document.getElementById("galleryThumbnails");
+
+  detailsImage.src = galleryImages[currentGalleryIndex];
+  detailsImage.style.display = "block";
+
+  thumbnails.innerHTML = galleryImages.map((url, i) => `
+    <button
+      type="button"
+      class="gallery-thumb ${i === currentGalleryIndex ? "active" : ""}"
+      data-gallery-index="${i}"
+      aria-label="عرض الصورة ${i + 1}">
+      <img src="${escapeHTML(url)}" alt="صورة المنتج ${i + 1}">
+    </button>
+  `).join("");
+
+  thumbnails.querySelectorAll(".gallery-thumb").forEach(button => {
+    button.addEventListener("click", () => {
+      showGalleryImage(Number(button.dataset.galleryIndex));
+    });
+  });
+
+  const hasMultipleImages = galleryImages.length > 1;
+
+  document.getElementById("galleryPrev").style.display =
+    hasMultipleImages ? "block" : "none";
+
+  document.getElementById("galleryNext").style.display =
+    hasMultipleImages ? "block" : "none";
+}
+
 /* عرض تفاصيل المنتج */
 function openProductDetails(productId) {
   const product = productsData.find(
@@ -1253,15 +1396,36 @@ function openProductDetails(productId) {
 
   if (!product) return;
 
- const detailsImage = document.getElementById("detailsImage");
+  const mainImage =
+    typeof product.image === "string" &&
+    /^https?:\/\//i.test(product.image)
+      ? product.image
+      : "";
 
-if (product.image && /^https?:\/\//i.test(product.image)) {
-  detailsImage.src = product.image;
-  detailsImage.style.display = "block";
-} else {
-  detailsImage.removeAttribute("src");
-  detailsImage.style.display = "none";
-}
+  const secondaryImages = Array.isArray(product.images)
+    ? product.images
+        .map(image => image.image_url)
+        .filter(url =>
+          typeof url === "string" &&
+          /^https?:\/\//i.test(url)
+        )
+    : [];
+
+  galleryImages = [
+    ...new Set([mainImage, ...secondaryImages].filter(Boolean))
+  ];
+
+  currentGalleryIndex = 0;
+
+  const gallery = document.querySelector(".product-gallery");
+
+  if (galleryImages.length) {
+    gallery.style.display = "block";
+    showGalleryImage(0);
+  } else {
+    gallery.style.display = "none";
+    document.getElementById("galleryThumbnails").innerHTML = "";
+  }
 
   document.getElementById("detailsName").textContent =
     product.name || "";
@@ -1286,7 +1450,8 @@ if (product.image && /^https?:\/\//i.test(product.image)) {
     : "غير متوفر حالياً";
 
   addButton.dataset.productId = productId;
-document.querySelector(".hero").style.display = "none";
+
+  document.querySelector(".hero").style.display = "none";
   document.querySelector(".section-title").style.display = "none";
   document.querySelector(".toolbar").style.display = "none";
   productsContainer.style.display = "none";
@@ -1297,16 +1462,13 @@ document.querySelector(".hero").style.display = "none";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* الرجوع إلى المنتجات */
-document.getElementById("backToProducts").addEventListener("click", () => {
-  document.getElementById("productDetails").style.display = "none";
-document.querySelector(".hero").style.display = "";
-  document.querySelector(".section-title").style.display = "";
-  document.querySelector(".toolbar").style.display = "";
-  productsContainer.style.display = "grid";
-  document.querySelector(".cart-section").style.display = "";
+/* التنقل بين الصور */
+document.getElementById("galleryPrev").addEventListener("click", () => {
+  showGalleryImage(currentGalleryIndex - 1);
+});
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+document.getElementById("galleryNext").addEventListener("click", () => {
+  showGalleryImage(currentGalleryIndex + 1);
 });
 
 /* إضافة المنتج من صفحة التفاصيل */
