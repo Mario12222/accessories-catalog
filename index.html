@@ -1323,12 +1323,14 @@ function renderProducts() {
       <article class="product" data-open-product="${Number(product.id)}"
         style="cursor:pointer">
 
-        <img
-          class="product-img"
-          src="${escapeHTML(product.image || "")}"
-          alt="${escapeHTML(product.name)}"
-          loading="lazy"
-          onerror="this.onerror=null;this.src='https://placehold.co/600x400/f0f2f5/64748b?text=Product+Image'">
+       ${product.image ? `
+  <img
+    class="product-img"
+    src="${escapeHTML(product.image)}"
+    alt="${escapeHTML(product.name)}"
+    loading="lazy"
+    onerror="this.remove()">
+` : ""}
 
         <div class="product-content">
           <div class="product-top">
@@ -1471,18 +1473,7 @@ function renderCart() {
       </div>
     `;
   });
-/* فتح تفاصيل المنتج من السلة */
-document.addEventListener("click", event => {
-  const button = event.target.closest(".cart-product-link");
 
-  if (!button) return;
-
-  const productId = Number(button.dataset.cartProductId);
-
-  if (productId) {
-    openProductDetails(productId);
-  }
-});
   cartItems.innerHTML = html ||
     '<div class="cart-empty">السلة فارغة حالياً</div>';
 
@@ -1793,6 +1784,10 @@ document.getElementById("backToProducts").addEventListener("click", () => {
   document.querySelector(".section-title").style.display = "";
   document.querySelector(".toolbar").style.display = "";
   productsContainer.style.display = "grid";
+
+  // إعادة إظهار قسم الدفع والتذييل
+  document.querySelector(".payment").style.display = "";
+  document.querySelector("footer").style.display = "";
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
@@ -2117,6 +2112,19 @@ if (verificationHash.startsWith("#session=")) {
   }
 }
 checkLogin();
+const openingProductId = Number(
+  new URLSearchParams(location.search).get("product")
+);
+
+if (openingProductId > 0) {
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".toolbar").style.display = "none";
+  productsContainer.style.display = "none";
+  document.querySelector(".payment").style.display = "none";
+  document.querySelector("footer").style.display = "none";
+}
+
 loadProducts();
 </script>
 
