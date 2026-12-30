@@ -235,6 +235,19 @@ main { padding: 35px 0; }
     flex-direction: column;
   }
 }
+  body.opening-product::before {
+  content: "جارٍ فتح تفاصيل المنتج...";
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #f5f7fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: bold;
+  color: #16a078;
+}
 </style>
 </head>
 
@@ -469,6 +482,13 @@ function renderCart() {
 
   checkoutBtn.disabled = cart.length === 0 || hasUnavailable;
 }
+  document.getElementById("cartItems").addEventListener("click", event => {
+  const productLink = event.target.closest(".cart-product-link");
+
+  if (productLink) {
+    document.body.classList.add("opening-product");
+  }
+});
 document.getElementById("cartItems").addEventListener("click", event => {
   const plus = event.target.closest("[data-cart-plus]");
   const minus = event.target.closest("[data-cart-minus]");
