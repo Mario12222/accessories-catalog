@@ -410,11 +410,12 @@ function renderCart() {
     class="cart-product-link"
   >
     ${product.image ? `
-  <img
-    src="${escapeHTML(product.image)}"
-    alt="${escapeHTML(product.name)}"
-    class="cart-product-image"
-  >
+<img
+  src="${escapeHTML(product.image)}"
+  alt="${escapeHTML(product.name)}"
+  class="cart-product-image"
+  onerror="this.parentElement.remove()"
+>
 ` : ""}
   </a>
 
