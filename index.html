@@ -1684,11 +1684,11 @@ galleryMain.addEventListener("touchcancel", finishGallerySwipe);
 
 /* أزرار التنقل */
 document.getElementById("galleryPrev").addEventListener("click", () => {
-  showGalleryImage(currentGalleryIndex - 1, 1);
+  showGalleryImage(currentGalleryIndex + 1, -1);
 });
 
 document.getElementById("galleryNext").addEventListener("click", () => {
-  showGalleryImage(currentGalleryIndex + 1, -1);
+  showGalleryImage(currentGalleryIndex - 1, 1);
 });
 
 /* اختيار الصورة المصغرة */
