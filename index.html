@@ -160,7 +160,23 @@ header{background:var(--dark);color:white;padding:28px 0}
   min-width:220px;outline:none;font-size:14px
 }
 .search:focus{border-color:var(--green)}
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
 
+.search-icon {
+  position: absolute;
+  right: 14px;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.search-box .search {
+  width: 100%;
+  padding-right: 42px;
+}
 /* PRODUCTS */
 .products{
   display:grid;grid-template-columns:repeat(3,1fr);
@@ -693,8 +709,11 @@ footer p{
       <button class="filter-btn" data-category="office">أجهزة ومكتب</button>
     </div>
 
-    <input class="search" type="search" id="search"
-      placeholder="ابحث عن منتج..." aria-label="البحث عن منتج">
+   <div class="search-box">
+  <span class="search-icon">🔍</span>
+  <input class="search" type="search" id="search"
+    placeholder="ابحث عن منتج..." aria-label="البحث عن منتج">
+</div>
   </div>
   <!-- PRODUCT DETAILS -->
   <section id="productDetails" class="product-details" style="display:none">
@@ -1525,40 +1544,57 @@ document.getElementById("backToProducts").addEventListener("click", () => {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-  /* السحب بالإصبع للتنقل بين صور المنتج */
+/* السحب بالإصبع مع تحريك الصورة مباشرة */
 const galleryMain = document.querySelector(".gallery-main");
 
 let touchStartX = 0;
-let touchEndX = 0;
+let touchCurrentX = 0;
+let isDragging = false;
 
 galleryMain.addEventListener("touchstart", event => {
-  touchStartX = event.changedTouches[0].screenX;
+  if (event.touches.length !== 1) return;
+
+  touchStartX = event.touches[0].clientX;
+  touchCurrentX = touchStartX;
+  isDragging = true;
+
+  galleryAnimating = true;
+
+  const track = document.getElementById("galleryTrack");
+  track.style.transition = "none";
 }, { passive: true });
 
-galleryMain.addEventListener("touchend", event => {
-  touchEndX = event.changedTouches[0].screenX;
+galleryMain.addEventListener("touchmove", event => {
+  if (!isDragging) return;
 
-  const difference = touchStartX - touchEndX;
+  touchCurrentX = event.touches[0].clientX;
 
-  if (Math.abs(difference) < 50) return;
+  const difference = touchCurrentX - touchStartX;
 
-  if (difference > 0) {
-    // سحب لليسار: الصورة التالية
+  const track = document.getElementById("galleryTrack");
+  const width = galleryMain.clientWidth;
+
+  const offset = -currentGalleryIndex * width + difference;
+
+  track.style.transform = `translateX(${offset}px)`;
+}, { passive: true });
+
+galleryMain.addEventListener("touchend", () => {
+  if (!isDragging) return;
+
+  isDragging = false;
+
+  const difference = touchCurrentX - touchStartX;
+  const threshold = galleryMain.clientWidth * 0.2;
+
+  if (difference < -threshold) {
     showGalleryImage(currentGalleryIndex + 1);
-  } else {
-    // سحب لليمين: الصورة السابقة
+  } else if (difference > threshold) {
     showGalleryImage(currentGalleryIndex - 1);
+  } else {
+    showGalleryImage(currentGalleryIndex);
   }
-}, { passive: true });
-/* التنقل بين الصور */
-document.getElementById("galleryPrev").addEventListener("click", () => {
-  showGalleryImage(currentGalleryIndex - 1);
 });
-
-document.getElementById("galleryNext").addEventListener("click", () => {
-  showGalleryImage(currentGalleryIndex + 1);
-});
-
 /* إضافة المنتج من صفحة التفاصيل */
 document.getElementById("detailsAddButton").addEventListener("click", event => {
   const productId = Number(event.currentTarget.dataset.productId);
