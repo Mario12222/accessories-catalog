@@ -1281,7 +1281,7 @@ function openProductDetails(productId) {
     : "غير متوفر حالياً";
 
   addButton.dataset.productId = productId;
-
+document.querySelector(".hero").style.display = "none";
   document.querySelector(".section-title").style.display = "none";
   document.querySelector(".toolbar").style.display = "none";
   productsContainer.style.display = "none";
@@ -1295,7 +1295,7 @@ function openProductDetails(productId) {
 /* الرجوع إلى المنتجات */
 document.getElementById("backToProducts").addEventListener("click", () => {
   document.getElementById("productDetails").style.display = "none";
-
+document.querySelector(".hero").style.display = "";
   document.querySelector(".section-title").style.display = "";
   document.querySelector(".toolbar").style.display = "";
   productsContainer.style.display = "grid";
