@@ -750,10 +750,23 @@ deleteBtn.addEventListener("click", async () => {
     alert(error.message);
   }
 });
-      const upload = document.createElement("input");
-      upload.type = "file";
-      upload.accept = "image/jpeg,image/png,image/webp,image/gif";
-      upload.title = "اختر صورة جديدة";
+     const uploadLabel = document.createElement("label");
+uploadLabel.textContent = "تغيير الصورة الحالية";
+uploadLabel.style.display = "block";
+uploadLabel.style.background = "#475569";
+uploadLabel.style.color = "white";
+uploadLabel.style.padding = "10px";
+uploadLabel.style.borderRadius = "8px";
+uploadLabel.style.cursor = "pointer";
+uploadLabel.style.textAlign = "center";
+uploadLabel.style.fontSize = "13px";
+
+const upload = document.createElement("input");
+upload.type = "file";
+upload.accept = "image/jpeg,image/png,image/webp,image/gif";
+upload.style.display = "none";
+
+uploadLabel.appendChild(upload);
 
       upload.addEventListener("change", async () => {
         if (!upload.files.length) return;
@@ -777,7 +790,7 @@ deleteBtn.addEventListener("click", async () => {
         }
       });
 
-      actions.append(edit, deleteBtn, upload);
+actions.append(edit, deleteBtn, uploadLabel);
       item.append(image, title, details, description, actions);
       container.appendChild(item);
     });
