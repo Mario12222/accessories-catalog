@@ -255,7 +255,8 @@ header{background:var(--dark);color:white;padding:28px 0}
 }
 
 .details-image {
-  transition: opacity 0.3s ease-in-out;
+  transition: transform 0.35s ease;
+  will-change: transform;
   display: block;
   width: 100%;
   height: 100%;
@@ -1372,6 +1373,7 @@ let galleryImages = [];
 let currentGalleryIndex = 0;
 
 
+
 function showGalleryImage(index) {
   if (!galleryImages.length) return;
 
@@ -1381,52 +1383,59 @@ function showGalleryImage(index) {
   const detailsImage = document.getElementById("detailsImage");
   const thumbnails = document.getElementById("galleryThumbnails");
 
-  // إخفاء الصورة الحالية تدريجياً
-  detailsImage.style.opacity = "0";
+  const direction = nextIndex > currentGalleryIndex ? -1 : 1;
+  const isFirstDisplay = !detailsImage.src || detailsImage.style.display === "none";
 
-  setTimeout(() => {
-    currentGalleryIndex = nextIndex;
+  if (nextIndex === currentGalleryIndex && !isFirstDisplay) return;
 
-    // تغيير الصورة بعد اختفائها
+  currentGalleryIndex = nextIndex;
+
+  if (isFirstDisplay) {
+    detailsImage.style.transition = "none";
+    detailsImage.style.transform = "translateX(0)";
     detailsImage.src = galleryImages[currentGalleryIndex];
     detailsImage.style.display = "block";
+  } else {
+    detailsImage.style.transition = "transform 0.35s ease";
+    detailsImage.style.transform = `translateX(${direction * 100}%)`;
 
-    // انتظار تحميل الصورة قبل إظهارها
-    if (detailsImage.complete) {
-      detailsImage.style.opacity = "1";
-    } else {
-      detailsImage.onload = () => {
-        detailsImage.style.opacity = "1";
-        detailsImage.onload = null;
-      };
-    }
+    setTimeout(() => {
+      detailsImage.style.transition = "none";
+      detailsImage.src = galleryImages[currentGalleryIndex];
+      detailsImage.style.transform = `translateX(${-direction * 100}%)`;
 
-    // عرض الصور المصغرة
-    thumbnails.innerHTML = galleryImages.map((url, i) => `
-      <button
-        type="button"
-        class="gallery-thumb ${i === currentGalleryIndex ? "active" : ""}"
-        data-gallery-index="${i}"
-        aria-label="عرض الصورة ${i + 1}">
-        <img src="${escapeHTML(url)}" alt="صورة المنتج ${i + 1}">
-      </button>
-    `).join("");
-
-    thumbnails.querySelectorAll(".gallery-thumb").forEach(button => {
-      button.addEventListener("click", () => {
-        showGalleryImage(Number(button.dataset.galleryIndex));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          detailsImage.style.transition = "transform 0.35s ease";
+          detailsImage.style.transform = "translateX(0)";
+        });
       });
+    }, 350);
+  }
+
+  thumbnails.innerHTML = galleryImages.map((url, i) => `
+    <button
+      type="button"
+      class="gallery-thumb ${i === currentGalleryIndex ? "active" : ""}"
+      data-gallery-index="${i}"
+      aria-label="عرض الصورة ${i + 1}">
+      <img src="${escapeHTML(url)}" alt="صورة المنتج ${i + 1}">
+    </button>
+  `).join("");
+
+  thumbnails.querySelectorAll(".gallery-thumb").forEach(button => {
+    button.addEventListener("click", () => {
+      showGalleryImage(Number(button.dataset.galleryIndex));
     });
+  });
 
-    const hasMultipleImages = galleryImages.length > 1;
+  const hasMultipleImages = galleryImages.length > 1;
 
-    document.getElementById("galleryPrev").style.display =
-      hasMultipleImages ? "flex" : "none";
+  document.getElementById("galleryPrev").style.display =
+    hasMultipleImages ? "flex" : "none";
 
-    document.getElementById("galleryNext").style.display =
-      hasMultipleImages ? "flex" : "none";
-
-  }, 300);
+  document.getElementById("galleryNext").style.display =
+    hasMultipleImages ? "flex" : "none";
 }
 
 
