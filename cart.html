@@ -100,6 +100,20 @@ main { padding: 35px 0; }
   color: #16a078;
   text-decoration: underline;
 }
+  .cart-product-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cart-product-image {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
 .cart-controls {
   display: flex;
   align-items: center;
@@ -390,14 +404,27 @@ function renderCart() {
     html += `
       <div class="cart-item">
         <div class="cart-item-info">
-          <strong>
+     <div class="cart-product-info">
   <a
     href="index.html?product=${encodeURIComponent(product.id)}"
     class="cart-product-link"
   >
-    ${escapeHTML(product.name)}
+    <img
+      src="${escapeHTML(product.image)}"
+      alt="${escapeHTML(product.name)}"
+      class="cart-product-image"
+    >
   </a>
-</strong>
+
+  <strong>
+    <a
+      href="index.html?product=${encodeURIComponent(product.id)}"
+      class="cart-product-link"
+    >
+      ${escapeHTML(product.name)}
+    </a>
+  </strong>
+</div>
           <small>
             ${escapeHTML(product.price)} ₪ × ${item.quantity}
             ${!available ? " | غير متوفر حالياً" : ""}
