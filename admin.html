@@ -751,19 +751,20 @@ async function loadProducts() {
         }
       });
 
+      
       // رفع الصورة الرئيسية
       const uploadLabel = document.createElement("label");
-      uploadLabel.textContent = "إضافة صورة";
+      uploadLabel.textContent = "📷 إضافة الصورة الرئيسية";
 
       image.onload = () => {
         if (image.naturalWidth > 0) {
-          uploadLabel.textContent = "تغيير الصورة الحالية";
+          uploadLabel.textContent = "📷 تغيير الصورة الرئيسية";
         }
       };
 
       image.onerror = () => {
         image.style.display = "none";
-        uploadLabel.textContent = "إضافة صورة";
+        uploadLabel.textContent = "📷 إضافة الصورة الرئيسية";
       };
 
       if (
@@ -776,13 +777,18 @@ async function loadProducts() {
       }
 
       uploadLabel.style.display = "block";
-      uploadLabel.style.background = "#475569";
+      uploadLabel.style.width = "100%";
+      uploadLabel.style.background = "#2563eb";
       uploadLabel.style.color = "white";
-      uploadLabel.style.padding = "10px";
-      uploadLabel.style.borderRadius = "8px";
+      uploadLabel.style.padding = "13px";
+      uploadLabel.style.borderRadius = "9px";
       uploadLabel.style.cursor = "pointer";
       uploadLabel.style.textAlign = "center";
-      uploadLabel.style.fontSize = "13px";
+      uploadLabel.style.fontSize = "15px";
+      uploadLabel.style.fontWeight = "bold";
+      uploadLabel.style.marginTop = "10px";
+      uploadLabel.style.border = "2px solid #1d4ed8";
+      uploadLabel.style.boxShadow = "0 2px 6px #2563eb30";
 
       const upload = document.createElement("input");
       upload.type = "file";
