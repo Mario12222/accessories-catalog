@@ -679,6 +679,7 @@ logoutBtn.addEventListener("click", logout);
 
 
     
+
 async function loadProducts() {
   const container = document.getElementById("productsList");
   container.textContent = "جارٍ تحميل المنتجات...";
@@ -697,8 +698,9 @@ async function loadProducts() {
       const item = document.createElement("div");
       item.className = "product";
 
-     const image = document.createElement("img");
-image.alt = product.name || "صورة المنتج";
+      // الصورة الرئيسية
+      const image = document.createElement("img");
+      image.alt = product.name || "صورة المنتج";
 
       const title = document.createElement("h3");
       title.textContent = product.name;
@@ -715,71 +717,79 @@ image.alt = product.name || "صورة المنتج";
       const actions = document.createElement("div");
       actions.className = "product-actions";
 
+      // زر التعديل
       const edit = document.createElement("button");
       edit.textContent = "تعديل";
-    edit.addEventListener("click", () => editProduct(product));
+      edit.addEventListener("click", () => editProduct(product));
+
       // زر الحذف
-const deleteBtn = document.createElement("button");
-deleteBtn.type = "button";
-deleteBtn.textContent = "حذف";
-deleteBtn.className = "danger";
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.textContent = "حذف";
+      deleteBtn.className = "danger";
 
-deleteBtn.addEventListener("click", async () => {
-  const confirmed = confirm(
-    "هل أنت متأكد من حذف المنتج: " + product.name + "؟"
-  );
+      deleteBtn.addEventListener("click", async () => {
+        const confirmed = confirm(
+          "هل أنت متأكد من حذف المنتج: " + product.name + "؟"
+        );
 
-  if (!confirmed) return;
+        if (!confirmed) return;
 
-  deleteBtn.disabled = true;
+        deleteBtn.disabled = true;
 
-  try {
-    await api("/api/admin/products/" + product.id, {
-      method: "DELETE"
-    });
+        try {
+          await api("/api/admin/products/" + product.id, {
+            method: "DELETE"
+          });
 
-    await loadProducts();
-    showMessage("productMessage", "تم حذف المنتج بنجاح.");
+          await loadProducts();
+          showMessage("productMessage", "تم حذف المنتج بنجاح.");
 
-  } catch (error) {
-    deleteBtn.disabled = false;
-    alert(error.message);
-  }
-});
-    const uploadLabel = document.createElement("label");
-uploadLabel.textContent = "إضافة صورة";
+        } catch (error) {
+          deleteBtn.disabled = false;
+          alert(error.message);
+        }
+      });
 
-image.onload = () => {
-  if (image.naturalWidth > 0) {
-    uploadLabel.textContent = "تغيير الصورة الحالية";
-  }
-};
+      // رفع الصورة الرئيسية
+      const uploadLabel = document.createElement("label");
+      uploadLabel.textContent = "إضافة صورة";
 
-image.onerror = () => {
-  image.style.display = "none";
-  uploadLabel.textContent = "إضافة صورة";
-};
+      image.onload = () => {
+        if (image.naturalWidth > 0) {
+          uploadLabel.textContent = "تغيير الصورة الحالية";
+        }
+      };
 
-if (typeof product.image === "string" && product.image.trim() !== "") {
-  image.src = product.image.trim();
-} else {
-  image.style.display = "none";
-}
-uploadLabel.style.display = "block";
-uploadLabel.style.background = "#475569";
-uploadLabel.style.color = "white";
-uploadLabel.style.padding = "10px";
-uploadLabel.style.borderRadius = "8px";
-uploadLabel.style.cursor = "pointer";
-uploadLabel.style.textAlign = "center";
-uploadLabel.style.fontSize = "13px";
+      image.onerror = () => {
+        image.style.display = "none";
+        uploadLabel.textContent = "إضافة صورة";
+      };
 
-const upload = document.createElement("input");
-upload.type = "file";
-upload.accept = "image/jpeg,image/png,image/webp,image/gif";
-upload.style.display = "none";
+      if (
+        typeof product.image === "string" &&
+        product.image.trim() !== ""
+      ) {
+        image.src = product.image.trim();
+      } else {
+        image.style.display = "none";
+      }
 
-uploadLabel.appendChild(upload);
+      uploadLabel.style.display = "block";
+      uploadLabel.style.background = "#475569";
+      uploadLabel.style.color = "white";
+      uploadLabel.style.padding = "10px";
+      uploadLabel.style.borderRadius = "8px";
+      uploadLabel.style.cursor = "pointer";
+      uploadLabel.style.textAlign = "center";
+      uploadLabel.style.fontSize = "13px";
+
+      const upload = document.createElement("input");
+      upload.type = "file";
+      upload.accept = "image/jpeg,image/png,image/webp,image/gif";
+      upload.style.display = "none";
+
+      uploadLabel.appendChild(upload);
 
       upload.addEventListener("change", async () => {
         if (!upload.files.length) return;
@@ -790,21 +800,173 @@ uploadLabel.appendChild(upload);
 
         try {
           showMessage("productMessage", "جارٍ رفع الصورة...");
+
           await api("/api/admin/upload-image", {
             method: "POST",
             body: form
           });
 
-          showMessage("productMessage", "تم رفع الصورة وتحديث المنتج بنجاح.");
-          loadProducts();
+          showMessage(
+            "productMessage",
+            "تم رفع الصورة وتحديث المنتج بنجاح."
+          );
+
+          await loadProducts();
 
         } catch (error) {
           showMessage("productMessage", error.message, true);
         }
       });
 
-actions.append(edit, deleteBtn, uploadLabel);
-      item.append(image, title, details, description, actions);
+      // معرض الصور الثانوية
+      const gallery = document.createElement("div");
+      gallery.style.marginTop = "15px";
+      gallery.style.padding = "12px";
+      gallery.style.background = "#f1f5f9";
+      gallery.style.borderRadius = "10px";
+
+      const galleryTitle = document.createElement("h4");
+      galleryTitle.textContent = "الصور الثانوية";
+      galleryTitle.style.margin = "0 0 10px";
+
+      const thumbnails = document.createElement("div");
+      thumbnails.style.display = "flex";
+      thumbnails.style.flexWrap = "wrap";
+      thumbnails.style.gap = "10px";
+      thumbnails.style.marginBottom = "12px";
+
+      const secondaryImages = Array.isArray(product.images)
+        ? product.images
+        : [];
+
+      if (secondaryImages.length === 0) {
+        const emptyText = document.createElement("p");
+        emptyText.textContent = "لا توجد صور ثانوية لهذا المنتج.";
+        emptyText.style.fontSize = "13px";
+        emptyText.style.color = "#64748b";
+        thumbnails.appendChild(emptyText);
+      }
+
+      secondaryImages.forEach(secondaryImage => {
+        const imageBox = document.createElement("div");
+        imageBox.style.width = "100px";
+        imageBox.style.position = "relative";
+
+        const thumbnail = document.createElement("img");
+        thumbnail.src = secondaryImage.image_url;
+        thumbnail.alt = "صورة ثانوية";
+        thumbnail.style.width = "100px";
+        thumbnail.style.height = "85px";
+        thumbnail.style.objectFit = "cover";
+        thumbnail.style.borderRadius = "8px";
+        thumbnail.style.border = "1px solid #cbd5e1";
+
+        const removeImage = document.createElement("button");
+        removeImage.type = "button";
+        removeImage.textContent = "حذف الصورة";
+        removeImage.style.width = "100%";
+        removeImage.style.padding = "6px";
+        removeImage.style.marginTop = "5px";
+        removeImage.style.background = "#991b1b";
+        removeImage.style.color = "white";
+        removeImage.style.border = "none";
+        removeImage.style.borderRadius = "6px";
+        removeImage.style.fontSize = "12px";
+
+        removeImage.addEventListener("click", async () => {
+          if (!confirm("هل تريد حذف هذه الصورة الثانوية؟")) return;
+
+          removeImage.disabled = true;
+
+          try {
+            await api(
+              "/api/admin/products/" + product.id +
+              "/images/" + secondaryImage.id,
+              { method: "DELETE" }
+            );
+
+            await loadProducts();
+            showMessage("productMessage", "تم حذف الصورة بنجاح.");
+
+          } catch (error) {
+            removeImage.disabled = false;
+            showMessage("productMessage", error.message, true);
+          }
+        });
+
+        imageBox.append(thumbnail, removeImage);
+        thumbnails.appendChild(imageBox);
+      });
+
+      // زر إضافة صور ثانوية
+      const addImagesLabel = document.createElement("label");
+      addImagesLabel.textContent = "＋ إضافة صور ثانوية";
+      addImagesLabel.style.display = "block";
+      addImagesLabel.style.background = "#2563eb";
+      addImagesLabel.style.color = "white";
+      addImagesLabel.style.padding = "10px";
+      addImagesLabel.style.borderRadius = "8px";
+      addImagesLabel.style.cursor = "pointer";
+      addImagesLabel.style.textAlign = "center";
+      addImagesLabel.style.fontSize = "14px";
+
+      const secondaryUpload = document.createElement("input");
+      secondaryUpload.type = "file";
+      secondaryUpload.accept = "image/jpeg,image/png,image/webp,image/gif";
+      secondaryUpload.multiple = true;
+      secondaryUpload.style.display = "none";
+
+      addImagesLabel.appendChild(secondaryUpload);
+
+      secondaryUpload.addEventListener("change", async () => {
+        const files = Array.from(secondaryUpload.files || []);
+
+        if (!files.length) return;
+
+        addImagesLabel.style.pointerEvents = "none";
+        addImagesLabel.textContent = "جارٍ رفع الصور...";
+
+        let uploaded = 0;
+        let failed = 0;
+
+        for (const file of files) {
+          const form = new FormData();
+          form.append("image", file);
+          form.append("productId", product.id);
+
+          try {
+            await api("/api/admin/upload-secondary-image", {
+              method: "POST",
+              body: form
+            });
+
+            uploaded++;
+
+          } catch (error) {
+            failed++;
+            console.error("Secondary image upload error:", error);
+          }
+        }
+
+        await loadProducts();
+
+        if (failed === 0) {
+          showMessage(
+            "productMessage",
+            "تم رفع " + uploaded + " صورة ثانوية بنجاح."
+          );
+        } else {
+          showMessage(
+            "productMessage",
+            "تم رفع " + uploaded + " صورة، وفشل رفع " + failed + " صور.",
+            true
+          );
+        }
+      });
+
+      gallery.append(galleryTitle, thumbnails, addImagesLabel);
+      actions.append(edit, deleteBtn, uploadLabel);
+      item.append(image, title, details, description, actions, gallery);
       container.appendChild(item);
     });
 
