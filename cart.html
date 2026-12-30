@@ -90,7 +90,16 @@ main { padding: 35px 0; }
 }
 
 .cart-item-info small { color: #778397; }
+.cart-product-link {
+  color: #202b3c;
+  text-decoration: none;
+  font-weight: bold;
+}
 
+.cart-product-link:hover {
+  color: #16a078;
+  text-decoration: underline;
+}
 .cart-controls {
   display: flex;
   align-items: center;
@@ -381,7 +390,14 @@ function renderCart() {
     html += `
       <div class="cart-item">
         <div class="cart-item-info">
-          <strong>${escapeHTML(product.name)}</strong>
+          <strong>
+  <a
+    href="index.html?product=${encodeURIComponent(product.id)}"
+    class="cart-product-link"
+  >
+    ${escapeHTML(product.name)}
+  </a>
+</strong>
           <small>
             ${escapeHTML(product.price)} ₪ × ${item.quantity}
             ${!available ? " | غير متوفر حالياً" : ""}
