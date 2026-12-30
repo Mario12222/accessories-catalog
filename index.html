@@ -270,15 +270,21 @@ header{background:var(--dark);color:white;padding:28px 0}
   justify-content: center;
 }
 
-.details-image {
-  transition: transform 0.35s ease;
-  will-change: transform;
+.details-image,
+.gallery-incoming {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   background: white;
   padding: 15px;
+  will-change: transform;
+}
+
+.gallery-main {
+  touch-action: pan-y;
 }
 
 .gallery-arrow {
@@ -1384,66 +1390,81 @@ let currentGalleryIndex = 0;
 
 
 let galleryAnimating = false;
+const galleryIncoming = document.createElement("img");
 
-function showGalleryImage(index) {
+galleryIncoming.id = "galleryIncoming";
+galleryIncoming.className = "gallery-incoming";
+galleryIncoming.alt = "الصورة التالية";
+galleryIncoming.style.transform = "translateX(100%)";
+
+document.querySelector(".gallery-main").appendChild(galleryIncoming);
+function showGalleryImage(index, direction = null) {
   if (!galleryImages.length || galleryAnimating) return;
 
   const nextIndex =
     (index + galleryImages.length) % galleryImages.length;
 
+  if (nextIndex === currentGalleryIndex) return;
+
   const detailsImage = document.getElementById("detailsImage");
   const thumbnails = document.getElementById("galleryThumbnails");
+  const incoming = document.getElementById("galleryIncoming");
 
-  if (nextIndex === currentGalleryIndex && detailsImage.src) return;
+  const moveDirection = direction !== null
+    ? direction
+    : (index > currentGalleryIndex ? -1 : 1);
 
-  const isFirstDisplay = !detailsImage.getAttribute("src");
+  galleryAnimating = true;
 
-  if (isFirstDisplay) {
-    currentGalleryIndex = nextIndex;
-    detailsImage.src = galleryImages[nextIndex];
-  } else {
-    galleryAnimating = true;
+  incoming.src = galleryImages[nextIndex];
+  incoming.style.transition = "none";
+  incoming.style.transform = `translateX(${-moveDirection * 100}%)`;
 
-    const direction = index > currentGalleryIndex ? -1 : 1;
+  detailsImage.style.transition = "none";
+  detailsImage.style.transform = "translateX(0)";
 
-    detailsImage.style.transition = "transform 0.3s ease";
-    detailsImage.style.transform = `translateX(${direction * 100}%)`;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      detailsImage.style.transition = "transform 0.3s ease";
+      incoming.style.transition = "transform 0.3s ease";
 
-    setTimeout(() => {
-      currentGalleryIndex = nextIndex;
-      detailsImage.src = galleryImages[nextIndex];
+      detailsImage.style.transform =
+        `translateX(${moveDirection * 100}%)`;
 
-      detailsImage.style.transition = "none";
-      detailsImage.style.transform = `translateX(${-direction * 100}%)`;
+      incoming.style.transform = "translateX(0)";
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          detailsImage.style.transition = "transform 0.3s ease";
-          detailsImage.style.transform = "translateX(0)";
+      setTimeout(() => {
+        currentGalleryIndex = nextIndex;
 
-          setTimeout(() => {
-            galleryAnimating = false;
-          }, 300);
-        });
-      });
-    }, 300);
-  }
+        detailsImage.src = galleryImages[nextIndex];
+
+        detailsImage.style.transition = "none";
+        detailsImage.style.transform = "translateX(0)";
+
+        incoming.style.transition = "none";
+        incoming.style.transform = "translateX(100%)";
+
+        galleryAnimating = false;
+
+        updateGalleryThumbnails();
+      }, 320);
+    });
+  });
+}
+
+/* تحديث الصور المصغرة */
+function updateGalleryThumbnails() {
+  const thumbnails = document.getElementById("galleryThumbnails");
 
   thumbnails.innerHTML = galleryImages.map((url, i) => `
     <button
       type="button"
-      class="gallery-thumb ${i === nextIndex ? "active" : ""}"
+      class="gallery-thumb ${i === currentGalleryIndex ? "active" : ""}"
       data-gallery-index="${i}"
       aria-label="عرض الصورة ${i + 1}">
       <img src="${escapeHTML(url)}" alt="صورة المنتج ${i + 1}">
     </button>
   `).join("");
-
-  thumbnails.querySelectorAll(".gallery-thumb").forEach(button => {
-    button.addEventListener("click", () => {
-      showGalleryImage(Number(button.dataset.galleryIndex));
-    });
-  });
 
   const hasMultipleImages = galleryImages.length > 1;
 
@@ -1453,7 +1474,6 @@ function showGalleryImage(index) {
   document.getElementById("galleryNext").style.display =
     hasMultipleImages ? "flex" : "none";
 }
-
 /* عرض تفاصيل المنتج */
 function openProductDetails(productId) {
   const product = productsData.find(
@@ -1485,10 +1505,15 @@ function openProductDetails(productId) {
 galleryAnimating = false;
 
 const detailsImage = document.getElementById("detailsImage");
+const incoming = document.getElementById("galleryIncoming");
+
 detailsImage.removeAttribute("src");
 detailsImage.style.transition = "none";
 detailsImage.style.transform = "translateX(0)";
 
+incoming.removeAttribute("src");
+incoming.style.transition = "none";
+incoming.style.transform = "translateX(100%)";
   const gallery = document.querySelector(".product-gallery");
 
   if (galleryImages.length) {
@@ -1544,24 +1569,27 @@ document.getElementById("backToProducts").addEventListener("click", () => {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-/* السحب بالإصبع مع تحريك الصورة مباشرة */
+/* السحب بالإصبع مع تحريك الصور بشكل مباشر */
+
 const galleryMain = document.querySelector(".gallery-main");
 
 let touchStartX = 0;
 let touchCurrentX = 0;
 let isDragging = false;
+let dragDirection = 0;
+
+const incomingImage = document.getElementById("galleryIncoming");
+const mainImage = document.getElementById("detailsImage");
 
 galleryMain.addEventListener("touchstart", event => {
   if (event.touches.length !== 1) return;
+  if (galleryImages.length < 2 || galleryAnimating) return;
 
   touchStartX = event.touches[0].clientX;
   touchCurrentX = touchStartX;
+
   isDragging = true;
-
-  galleryAnimating = true;
-
-  const track = document.getElementById("galleryTrack");
-  track.style.transition = "none";
+  dragDirection = 0;
 }, { passive: true });
 
 galleryMain.addEventListener("touchmove", event => {
@@ -1571,29 +1599,106 @@ galleryMain.addEventListener("touchmove", event => {
 
   const difference = touchCurrentX - touchStartX;
 
-  const track = document.getElementById("galleryTrack");
+  if (Math.abs(difference) < 2) return;
+
+  const newDirection = difference < 0 ? -1 : 1;
+
+  if (newDirection !== dragDirection) {
+    dragDirection = newDirection;
+
+    const nextIndex =
+      (currentGalleryIndex + (dragDirection === -1 ? 1 : -1)
+      + galleryImages.length) % galleryImages.length;
+
+    incomingImage.src = galleryImages[nextIndex];
+    incomingImage.style.transition = "none";
+  }
+
   const width = galleryMain.clientWidth;
 
-  const offset = -currentGalleryIndex * width + difference;
+  mainImage.style.transition = "none";
+  incomingImage.style.transition = "none";
 
-  track.style.transform = `translateX(${offset}px)`;
+  mainImage.style.transform = `translateX(${difference}px)`;
+
+  const incomingStart = dragDirection === -1 ? width : -width;
+
+  incomingImage.style.transform =
+    `translateX(${incomingStart + difference}px)`;
+
 }, { passive: true });
 
-galleryMain.addEventListener("touchend", () => {
+function finishGallerySwipe() {
   if (!isDragging) return;
 
   isDragging = false;
 
   const difference = touchCurrentX - touchStartX;
-  const threshold = galleryMain.clientWidth * 0.2;
+  const width = galleryMain.clientWidth;
 
-  if (difference < -threshold) {
-    showGalleryImage(currentGalleryIndex + 1);
-  } else if (difference > threshold) {
-    showGalleryImage(currentGalleryIndex - 1);
+  const shouldChange =
+    Math.abs(difference) > width * 0.2 &&
+    dragDirection !== 0;
+
+  mainImage.style.transition = "transform 0.3s ease";
+  incomingImage.style.transition = "transform 0.3s ease";
+
+  if (shouldChange) {
+    const nextIndex =
+      (currentGalleryIndex + (dragDirection === -1 ? 1 : -1)
+      + galleryImages.length) % galleryImages.length;
+
+    mainImage.style.transform =
+      `translateX(${dragDirection * -width}px)`;
+
+    incomingImage.style.transform = "translateX(0)";
+
+    setTimeout(() => {
+      currentGalleryIndex = nextIndex;
+
+      mainImage.src = galleryImages[nextIndex];
+
+      mainImage.style.transition = "none";
+      mainImage.style.transform = "translateX(0)";
+
+      incomingImage.style.transition = "none";
+      incomingImage.style.transform = "translateX(100%)";
+
+      updateGalleryThumbnails();
+    }, 320);
+
   } else {
-    showGalleryImage(currentGalleryIndex);
+    mainImage.style.transform = "translateX(0)";
+    incomingImage.style.transform =
+      `translateX(${dragDirection === -1 ? width : -width}px)`;
   }
+
+  dragDirection = 0;
+}
+
+galleryMain.addEventListener("touchend", finishGallerySwipe);
+galleryMain.addEventListener("touchcancel", finishGallerySwipe);
+
+/* أزرار التنقل */
+document.getElementById("galleryPrev").addEventListener("click", () => {
+  showGalleryImage(currentGalleryIndex - 1, 1);
+});
+
+document.getElementById("galleryNext").addEventListener("click", () => {
+  showGalleryImage(currentGalleryIndex + 1, -1);
+});
+
+/* اختيار الصورة المصغرة */
+document.getElementById("galleryThumbnails").addEventListener("click", event => {
+  const button = event.target.closest("[data-gallery-index]");
+
+  if (!button) return;
+
+  const index = Number(button.dataset.galleryIndex);
+
+  if (index === currentGalleryIndex) return;
+
+  showGalleryImage(index);
 });
 /* إضافة المنتج من صفحة التفاصيل */
 document.getElementById("detailsAddButton").addEventListener("click", event => {
