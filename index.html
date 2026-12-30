@@ -207,6 +207,69 @@ header{background:var(--dark);color:white;padding:28px 0}
   grid-column:1/-1;text-align:center;
   color:var(--muted);padding:45px
 }
+  /* PRODUCT DETAILS */
+.product-details {
+  margin-bottom: 25px;
+}
+
+.back-products {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #263b50;
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+
+.back-products:hover {
+  background: #e8eef5;
+}
+
+.product-details-box {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 25px;
+}
+
+.details-image {
+  display: block;
+  width: 100%;
+  height: 450px;
+  object-fit: contain;
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.product-details-content h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.details-description {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 15px 0 22px;
+  white-space: pre-wrap;
+}
+
+@media(max-width:750px) {
+  .product-details-box {
+    padding: 15px;
+  }
+
+  .details-image {
+    height: 300px;
+  }
+
+  .product-details-content h2 {
+    font-size: 21px;
+  }
+}
 /* SHOPPING CART */
 .cart-section {
   background: white;
@@ -536,7 +599,27 @@ footer p{
     <input class="search" type="search" id="search"
       placeholder="ابحث عن منتج..." aria-label="البحث عن منتج">
   </div>
+  <!-- PRODUCT DETAILS -->
+  <section id="productDetails" class="product-details" style="display:none">
+    <button type="button" id="backToProducts" class="back-products">
+      ➜ الرجوع إلى المنتجات
+    </button>
 
+    <div class="product-details-box">
+      <img id="detailsImage" class="details-image" src="" alt="">
+
+      <div class="product-details-content">
+        <h2 id="detailsName"></h2>
+        <span id="detailsStatus" class="status"></span>
+        <div id="detailsPrice" class="price"></div>
+        <p id="detailsDescription" class="details-description"></p>
+
+        <button type="button" id="detailsAddButton" class="order-btn">
+          🛒 أضف إلى السلة
+        </button>
+      </div>
+    </div>
+  </section>
   <!-- SHOPPING CART -->
   <section class="cart-section">
     <div class="cart-heading">
@@ -905,7 +988,9 @@ function renderProducts() {
     const available = product.status === "available";
 
     return `
-      <article class="product">
+      <article class="product" data-open-product="${Number(product.id)}"
+        style="cursor:pointer">
+
         <img
           class="product-img"
           src="${escapeHTML(product.image || "")}"
@@ -924,19 +1009,18 @@ function renderProducts() {
           <p class="description">${escapeHTML(product.description)}</p>
           <div class="price">${escapeHTML(product.price)} ₪</div>
 
-         ${
-  available
-  ? `<button class="order-btn" data-add-to-cart="${Number(product.id)}">
-      🛒 أضف إلى السلة
-    </button>`
-  : `<button class="order-btn" disabled>غير متوفر حالياً</button>`
-}
+          ${
+            available
+            ? `<button class="order-btn" data-add-to-cart="${Number(product.id)}">
+                🛒 أضف إلى السلة
+              </button>`
+            : `<button class="order-btn" disabled>غير متوفر حالياً</button>`
+          }
         </div>
       </article>
     `;
   }).join("");
 }
-
 /* حفظ السلة */
 function updateNavCartCount() {
   const count = cart.reduce(
@@ -1135,21 +1219,100 @@ document.getElementById("cartItems").addEventListener("click", event => {
   renderCart();
 });
 
-/* إضافة المنتجات من الكتالوج */
+/* فتح تفاصيل المنتج أو إضافته للسلة */
 productsContainer.addEventListener("click", event => {
   const button = event.target.closest("[data-add-to-cart]");
 
-  if (!button) return;
+  if (button) {
+    const productId = Number(button.dataset.addToCart);
+    addToCart(productId);
 
-  const productId = Number(button.dataset.addToCart);
-  addToCart(productId);
+    const originalText = button.textContent;
+    button.textContent = "✓ تمت الإضافة";
 
-  const originalText = button.textContent;
-  button.textContent = "✓ تمت الإضافة";
+    setTimeout(() => {
+      button.textContent = originalText;
+    }, 1000);
 
-  setTimeout(() => {
-    button.textContent = originalText;
-  }, 1000);
+    return;
+  }
+
+  const productCard = event.target.closest("[data-open-product]");
+
+  if (productCard) {
+    openProductDetails(Number(productCard.dataset.openProduct));
+  }
+});
+
+/* عرض تفاصيل المنتج */
+function openProductDetails(productId) {
+  const product = productsData.find(
+    p => Number(p.id) === productId
+  );
+
+  if (!product) return;
+
+  document.getElementById("detailsImage").src =
+    product.image || "";
+
+  document.getElementById("detailsImage").alt =
+    product.name || "صورة المنتج";
+
+  document.getElementById("detailsName").textContent =
+    product.name || "";
+
+  document.getElementById("detailsPrice").textContent =
+    `${product.price} ₪`;
+
+  document.getElementById("detailsDescription").textContent =
+    product.description || "لا يوجد وصف لهذا المنتج حالياً.";
+
+  const status = document.getElementById("detailsStatus");
+  const addButton = document.getElementById("detailsAddButton");
+
+  const available = product.status === "available";
+
+  status.textContent = available ? "متوفر" : "نفدت الكمية";
+  status.className = "status " + (available ? "available" : "sold");
+
+  addButton.disabled = !available;
+  addButton.textContent = available
+    ? "🛒 أضف إلى السلة"
+    : "غير متوفر حالياً";
+
+  addButton.dataset.productId = productId;
+
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".toolbar").style.display = "none";
+  productsContainer.style.display = "none";
+  document.querySelector(".cart-section").style.display = "none";
+
+  document.getElementById("productDetails").style.display = "block";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* الرجوع إلى المنتجات */
+document.getElementById("backToProducts").addEventListener("click", () => {
+  document.getElementById("productDetails").style.display = "none";
+
+  document.querySelector(".section-title").style.display = "";
+  document.querySelector(".toolbar").style.display = "";
+  productsContainer.style.display = "grid";
+  document.querySelector(".cart-section").style.display = "";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* إضافة المنتج من صفحة التفاصيل */
+document.getElementById("detailsAddButton").addEventListener("click", event => {
+  const productId = Number(event.currentTarget.dataset.productId);
+
+  if (productId) {
+    addToCart(productId);
+
+    event.currentTarget.textContent = "✓ تمت الإضافة للسلة";
+  }
 });
 
 /* إتمام الطلب */
