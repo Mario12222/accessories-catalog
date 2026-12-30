@@ -1102,9 +1102,90 @@ function escapeHTML(value) {
     "'": "&#039;"
   })[char]);
 }
+/* تبديل صور المنتجات عند تمرير المؤشر فقط */
+let productHoverTimers = new Map();
 
+function stopProductPreview(card) {
+  const data = productHoverTimers.get(card);
+  if (!data) return;
+
+  clearInterval(data.timer);
+  data.img.src = data.originalImage;
+  productHoverTimers.delete(card);
+}
+
+function stopAllProductPreviews() {
+  productHoverTimers.forEach((data, card) => {
+    stopProductPreview(card);
+  });
+}
+productsContainer.addEventListener("mouseover", event => {
+  const card = event.target.closest(".product");
+
+  if (!card || !productsContainer.contains(card)) return;
+
+  // منع إعادة التشغيل عند الانتقال بين عناصر البطاقة نفسها
+  if (card.contains(event.relatedTarget)) return;
+
+  const productId = Number(card.dataset.openProduct);
+
+  const product = productsData.find(
+    p => Number(p.id) === productId
+  );
+
+  if (!product) return;
+
+  const images = [
+    product.image,
+    ...(Array.isArray(product.images)
+      ? product.images.map(image => image.image_url)
+      : [])
+  ].filter((url, index, arr) =>
+    typeof url === "string" &&
+    /^https?:\/\//i.test(url) &&
+    arr.indexOf(url) === index
+  );
+
+  if (images.length < 2) return;
+
+  const img = card.querySelector(".product-img");
+  if (!img) return;
+
+  let index = 0;
+
+  const timer = setInterval(() => {
+   if (index >= images.length - 1) {
+  clearInterval(timer);
+  return;
+}
+
+index++;
+img.src = images[index];
+  }, 2000);
+
+  productHoverTimers.set(card, {
+    timer,
+    img,
+    originalImage: images[0]
+  });
+});
+
+productsContainer.addEventListener("mouseout", event => {
+  const card = event.target.closest(".product");
+
+  if (!card || card.contains(event.relatedTarget)) return;
+
+  const data = productHoverTimers.get(card);
+  if (!data) return;
+
+  clearInterval(data.timer);
+  data.img.src = data.originalImage;
+
+  productHoverTimers.delete(card);
+});
 /* عرض المنتجات */
 function renderProducts() {
+  stopAllProductPreviews();
   const searchText = searchInput.value.trim().toLowerCase();
 
   const filtered = productsData.filter(product => {
@@ -1476,6 +1557,7 @@ function updateGalleryThumbnails() {
 }
 /* عرض تفاصيل المنتج */
 function openProductDetails(productId) {
+  stopAllProductPreviews();
   const product = productsData.find(
     p => Number(p.id) === productId
   );
