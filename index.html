@@ -376,7 +376,44 @@ header{background:var(--dark);color:white;padding:28px 0}
   margin: 15px 0 22px;
   white-space: pre-wrap;
 }
+.details-quantity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0 0 18px;
+  font-weight: bold;
+}
 
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f5f7fa;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 9px;
+}
+
+.quantity-controls button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--green);
+  color: white;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.quantity-controls button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.quantity-controls strong {
+  min-width: 22px;
+  text-align: center;
+}
 @media(max-width:750px) {
   .product-details-box {
     padding: 15px;
@@ -592,6 +629,21 @@ footer p{
   .products{grid-template-columns:1fr}
   .product-img{height:220px}
 }
+  .cart-product-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--dark);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: right;
+}
+
+.cart-product-link:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
 </style>
 </head>
 
@@ -753,11 +805,21 @@ footer p{
         <h2 id="detailsName"></h2>
         <span id="detailsStatus" class="status"></span>
         <div id="detailsPrice" class="price"></div>
-        <p id="detailsDescription" class="details-description"></p>
+       <p id="detailsDescription" class="details-description"></p>
 
-        <button type="button" id="detailsAddButton" class="order-btn">
-          🛒 أضف إلى السلة
-        </button>
+<div class="details-quantity">
+  <span>الكمية:</span>
+
+  <div class="quantity-controls">
+    <button type="button" id="detailsQuantityMinus">−</button>
+    <strong id="detailsQuantity">1</strong>
+    <button type="button" id="detailsQuantityPlus">+</button>
+  </div>
+</div>
+
+<button type="button" id="detailsAddButton" class="order-btn">
+  🛒 أضف إلى السلة
+</button>
       </div>
     </div>
   </section>
@@ -1353,7 +1415,15 @@ function renderCart() {
     html += `
       <div class="cart-item">
         <div class="cart-item-info">
-          <strong>${escapeHTML(product.name)}</strong>
+          <strong>
+  <button
+    type="button"
+    class="cart-product-link"
+    data-cart-product-id="${product.id}"
+  >
+    ${escapeHTML(product.name)}
+  </button>
+</strong>
           <small>
             ${escapeHTML(product.price)} ₪ × ${item.quantity}
             ${!available ? " | غير متوفر حالياً" : ""}
@@ -1380,7 +1450,18 @@ function renderCart() {
       </div>
     `;
   });
+/* فتح تفاصيل المنتج من السلة */
+document.addEventListener("click", event => {
+  const button = event.target.closest(".cart-product-link");
 
+  if (!button) return;
+
+  const productId = Number(button.dataset.cartProductId);
+
+  if (productId) {
+    openProductDetails(productId);
+  }
+});
   cartItems.innerHTML = html ||
     '<div class="cart-empty">السلة فارغة حالياً</div>';
 
@@ -1399,14 +1480,25 @@ function renderCart() {
 }
 
 /* إضافة منتج */
-function addToCart(productId) {
+function addToCart(productId, quantity = 1) {
+  quantity = Number(quantity);
+
+  if (
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    quantity > 99
+  ) {
+    alert("الكمية يجب أن تكون بين 1 و99.");
+    return false;
+  }
+
   const product = productsData.find(
     p => Number(p.id) === productId
   );
 
   if (!product || product.status !== "available") {
     alert("هذا المنتج غير متوفر حالياً.");
-    return;
+    return false;
   }
 
   const existing = cart.find(
@@ -1414,23 +1506,24 @@ function addToCart(productId) {
   );
 
   if (existing) {
-    if (existing.quantity >= 99) {
+    if (existing.quantity + quantity > 99) {
       alert("الحد الأقصى لكمية المنتج هو 99.");
-      return;
+      return false;
     }
 
-    existing.quantity++;
+    existing.quantity += quantity;
   } else {
     cart.push({
       product_id: productId,
-      quantity: 1
+      quantity: quantity
     });
   }
 
   saveCart();
   renderCart();
-}
 
+  return true;
+}
 /* التحكم بمنتجات السلة */
 document.getElementById("cartItems").addEventListener("click", event => {
   const plus = event.target.closest("[data-cart-plus]");
@@ -1494,7 +1587,7 @@ productsContainer.addEventListener("click", event => {
 });
 
 /* معرض صور المنتج */
-let galleryImages = [];
+let detailsQuantity = 1;
 let currentGalleryIndex = 0;
 
 
@@ -1649,7 +1742,8 @@ incoming.style.transform = "translateX(100%)";
   const addButton = document.getElementById("detailsAddButton");
 
   const available = product.status === "available";
-
+detailsQuantity = 1;
+updateDetailsQuantity();
   status.textContent = available ? "متوفر" : "نفدت الكمية";
   status.className = "status " + (available ? "available" : "sold");
 
@@ -1814,12 +1908,39 @@ document.getElementById("galleryThumbnails").addEventListener("click", event => 
 
   showGalleryImage(index, direction);
 });
+  /* التحكم بكمية المنتج في صفحة التفاصيل */
+
+document.getElementById("detailsQuantityPlus").addEventListener("click", () => {
+  if (detailsQuantity < 99) {
+    detailsQuantity++;
+  }
+
+  updateDetailsQuantity();
+});
+
+document.getElementById("detailsQuantityMinus").addEventListener("click", () => {
+  if (detailsQuantity > 1) {
+    detailsQuantity--;
+  }
+
+  updateDetailsQuantity();
+});
+
+function updateDetailsQuantity() {
+  document.getElementById("detailsQuantity").textContent = detailsQuantity;
+
+  document.getElementById("detailsQuantityMinus").disabled =
+    detailsQuantity <= 1;
+
+  document.getElementById("detailsQuantityPlus").disabled =
+    detailsQuantity >= 99;
+}
 /* إضافة المنتج من صفحة التفاصيل */
 document.getElementById("detailsAddButton").addEventListener("click", event => {
   const productId = Number(event.currentTarget.dataset.productId);
 
   if (productId) {
-    addToCart(productId);
+    addToCart(productId, detailsQuantity);
 
     event.currentTarget.textContent = "✓ تمت الإضافة للسلة";
   }
