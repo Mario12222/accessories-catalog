@@ -751,7 +751,9 @@ deleteBtn.addEventListener("click", async () => {
   }
 });
      const uploadLabel = document.createElement("label");
-uploadLabel.textContent = "تغيير الصورة الحالية";
+uploadLabel.textContent = product.image
+  ? "تغيير الصورة الحالية"
+  : "إضافة صورة";
 uploadLabel.style.display = "block";
 uploadLabel.style.background = "#475569";
 uploadLabel.style.color = "white";
