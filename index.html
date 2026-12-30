@@ -196,6 +196,7 @@ header{background:var(--dark);color:white;padding:28px 0}
   height:225px;
   object-fit:contain;
   background:#ffffff;
+  transition: opacity 0.3s ease-in-out;
 }
 .product-content{padding:17px}
 .product-top{
@@ -1105,12 +1106,42 @@ function escapeHTML(value) {
 /* تبديل صور المنتجات عند تمرير المؤشر فقط */
 let productHoverTimers = new Map();
 
+function fadeProductImage(data, newUrl) {
+  clearTimeout(data.fadeTimer);
+
+  data.changeId = (data.changeId || 0) + 1;
+  const changeId = data.changeId;
+
+  const preload = new Image();
+
+  preload.onload = () => {
+    if (changeId !== data.changeId) return;
+
+    data.img.style.opacity = "0";
+
+    data.fadeTimer = setTimeout(() => {
+      if (changeId !== data.changeId) return;
+
+      data.img.src = newUrl;
+      data.img.style.opacity = "1";
+    }, 300);
+  };
+
+  preload.onerror = () => {
+    if (changeId === data.changeId) {
+      data.img.style.opacity = "1";
+    }
+  };
+
+  preload.src = newUrl;
+}
+
 function stopProductPreview(card) {
   const data = productHoverTimers.get(card);
   if (!data) return;
 
   clearInterval(data.timer);
-  data.img.src = data.originalImage;
+  fadeProductImage(data, data.originalImage);
   productHoverTimers.delete(card);
 }
 
@@ -1151,37 +1182,34 @@ productsContainer.addEventListener("mouseover", event => {
   const img = card.querySelector(".product-img");
   if (!img) return;
 
-  let index = 0;
+ let index = 0;
 
-  const timer = setInterval(() => {
-   if (index >= images.length - 1) {
-  clearInterval(timer);
-  return;
-}
+const previewData = {
+  timer: null,
+  fadeTimer: null,
+  changeId: 0,
+  img,
+  originalImage: images[0]
+};
 
-index++;
-img.src = images[index];
-  }, 2000);
+previewData.timer = setInterval(() => {
+  if (index >= images.length - 1) {
+    clearInterval(previewData.timer);
+    return;
+  }
 
-  productHoverTimers.set(card, {
-    timer,
-    img,
-    originalImage: images[0]
-  });
+  index++;
+  fadeProductImage(previewData, images[index]);
+}, 2000);
+
+productHoverTimers.set(card, previewData);
 });
-
 productsContainer.addEventListener("mouseout", event => {
   const card = event.target.closest(".product");
 
   if (!card || card.contains(event.relatedTarget)) return;
 
-  const data = productHoverTimers.get(card);
-  if (!data) return;
-
-  clearInterval(data.timer);
-  data.img.src = data.originalImage;
-
-  productHoverTimers.delete(card);
+  stopProductPreview(card);
 });
 /* عرض المنتجات */
 function renderProducts() {
@@ -1773,7 +1801,7 @@ document.getElementById("galleryNext").addEventListener("click", () => {
   showGalleryImage(currentGalleryIndex - 1, 1);
 });
 
-/* اختيار الصورة المصغرة */
+/* اختيار الصورة المصغرة مع تحديد اتجاه الحركة */
 document.getElementById("galleryThumbnails").addEventListener("click", event => {
   const button = event.target.closest("[data-gallery-index]");
 
@@ -1783,7 +1811,9 @@ document.getElementById("galleryThumbnails").addEventListener("click", event => 
 
   if (index === currentGalleryIndex) return;
 
-  showGalleryImage(index);
+  const direction = index > currentGalleryIndex ? -1 : 1;
+
+  showGalleryImage(index, direction);
 });
 /* إضافة المنتج من صفحة التفاصيل */
 document.getElementById("detailsAddButton").addEventListener("click", event => {
