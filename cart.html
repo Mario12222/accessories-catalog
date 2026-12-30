@@ -412,14 +412,14 @@ function renderCart() {
             href="index.html?product=${encodeURIComponent(product.id)}"
             class="cart-product-link cart-product-info"
           >
-            ${product.image ? `
-              <img
-                src="${escapeHTML(product.image)}"
-                alt="${escapeHTML(product.name)}"
-                class="cart-product-image"
-                onerror="this.remove()"
-              >
-            ` : ""}
+            ${product.image && product.image.trim() !== "" ? `
+  <img
+    src="${escapeHTML(product.image)}"
+    alt="${escapeHTML(product.name)}"
+    class="cart-product-image"
+    onerror="this.remove()"
+  >
+` : ""}
 
             <strong>${escapeHTML(product.name)}</strong>
           </a>
