@@ -697,12 +697,8 @@ async function loadProducts() {
       const item = document.createElement("div");
       item.className = "product";
 
-      const image = document.createElement("img");
-      image.alt = product.name || "صورة المنتج";
-      image.src = product.image || "";
-      image.onerror = () => {
-        image.style.display = "none";
-      };
+     const image = document.createElement("img");
+image.alt = product.name || "صورة المنتج";
 
       const title = document.createElement("h3");
       title.textContent = product.name;
@@ -750,10 +746,25 @@ deleteBtn.addEventListener("click", async () => {
     alert(error.message);
   }
 });
-     const uploadLabel = document.createElement("label");
-uploadLabel.textContent = product.image && product.image.trim() !== ""
-  ? "تغيير الصورة الحالية"
-  : "إضافة صورة";
+    const uploadLabel = document.createElement("label");
+uploadLabel.textContent = "إضافة صورة";
+
+image.onload = () => {
+  if (image.naturalWidth > 0) {
+    uploadLabel.textContent = "تغيير الصورة الحالية";
+  }
+};
+
+image.onerror = () => {
+  image.style.display = "none";
+  uploadLabel.textContent = "إضافة صورة";
+};
+
+if (typeof product.image === "string" && product.image.trim() !== "") {
+  image.src = product.image.trim();
+} else {
+  image.style.display = "none";
+}
 uploadLabel.style.display = "block";
 uploadLabel.style.background = "#475569";
 uploadLabel.style.color = "white";
