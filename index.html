@@ -1516,13 +1516,16 @@ incoming.style.transition = "none";
 incoming.style.transform = "translateX(100%)";
   const gallery = document.querySelector(".product-gallery");
 
-  if (galleryImages.length) {
-    gallery.style.display = "block";
-    showGalleryImage(0);
-  } else {
-    gallery.style.display = "none";
-    document.getElementById("galleryThumbnails").innerHTML = "";
-  }
+ if (galleryImages.length) {
+  gallery.style.display = "block";
+
+  detailsImage.src = galleryImages[0];
+
+  updateGalleryThumbnails();
+} else {
+  gallery.style.display = "none";
+  document.getElementById("galleryThumbnails").innerHTML = "";
+}
 
   document.getElementById("detailsName").textContent =
     product.name || "";
