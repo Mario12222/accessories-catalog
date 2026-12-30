@@ -482,12 +482,16 @@ function renderCart() {
 
   checkoutBtn.disabled = cart.length === 0 || hasUnavailable;
 }
-  document.getElementById("cartItems").addEventListener("click", event => {
+document.getElementById("cartItems").addEventListener("click", event => {
   const productLink = event.target.closest(".cart-product-link");
 
-  if (productLink) {
-    document.body.classList.add("opening-product");
-  }
+  if (!productLink) return;
+
+  event.preventDefault();
+
+  document.body.classList.add("opening-product");
+
+  window.location.replace(productLink.href);
 });
 document.getElementById("cartItems").addEventListener("click", event => {
   const plus = event.target.closest("[data-cart-plus]");
