@@ -71,7 +71,105 @@ header{background:var(--dark);color:white;padding:28px 0}
 }
 .hero h1{font-size:clamp(26px,4vw,38px);margin-bottom:10px}
 .hero p{color:#cbd5e1}
+/* HOW TO BUY */
+.how-to-buy {
+  background: #fff;
+  width: min(1050px, 92%);
+  margin: 28px auto 35px;
+  padding: 30px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 8px 25px #17243a08;
+}
 
+.how-to-buy h2 {
+  color: var(--dark);
+  font-size: 25px;
+  margin-bottom: 4px;
+}
+
+.how-to-buy-subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.how-to-buy-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 13px;
+}
+
+.how-to-buy-step {
+  background: #f5faf8;
+  border: 1px solid #dcefe7;
+  border-radius: 13px;
+  padding: 20px 12px;
+}
+
+.how-to-buy-icon {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.how-to-buy-step strong {
+  display: block;
+  color: #13865b;
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.how-to-buy-step p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.how-to-buy-notice {
+  margin-top: 18px;
+  padding: 13px 15px;
+  background: #fff7e6;
+  border: 1px solid #f2d28b;
+  border-radius: 11px;
+  color: #805b16;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.8;
+}
+
+@media (max-width: 750px) {
+  .how-to-buy {
+    padding: 22px 15px;
+    margin: 22px auto 28px;
+  }
+
+  .how-to-buy h2 {
+    font-size: 21px;
+  }
+
+  .how-to-buy-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .how-to-buy-step {
+    padding: 16px 9px;
+  }
+
+  .how-to-buy-step strong {
+    font-size: 14px;
+  }
+
+  .how-to-buy-step p {
+    font-size: 12px;
+  }
+
+  .how-to-buy-notice {
+    font-size: 13px;
+  }
+}
 /* ACCOUNT */
 .account-section{padding:35px 0 10px}
 .account-box{
@@ -740,6 +838,43 @@ footer p{
   <div class="container">
     <h1>اكتشف منتجاتنا المميزة ✨</h1>
     <p>اكتشف منتجات متنوعة، بأسعار مناسبة وتجربة تسوّق سهلة مع استلام شخصي.</p>
+  </div>
+</section>
+  <!-- HOW TO BUY -->
+<section class="container how-to-buy">
+  <h2>🛍️ كيف تشتري من SHOPORA؟</h2>
+  <p class="how-to-buy-subtitle">التسوّق سهل وبخطوات بسيطة</p>
+
+  <div class="how-to-buy-grid">
+
+    <div class="how-to-buy-step">
+      <span class="how-to-buy-icon">🔎</span>
+      <strong>1. اختر المنتج</strong>
+      <p>تصفّح المنتجات واختر ما يناسبك.</p>
+    </div>
+
+    <div class="how-to-buy-step">
+      <span class="how-to-buy-icon">🛒</span>
+      <strong>2. أضف للسلة</strong>
+      <p>حدد الكمية وأضف المنتج إلى السلة.</p>
+    </div>
+
+    <div class="how-to-buy-step">
+      <span class="how-to-buy-icon">📱</span>
+      <strong>3. أكّد طلبك</strong>
+      <p>سجّل الدخول وأرسل طلبك عبر واتساب.</p>
+    </div>
+
+    <div class="how-to-buy-step">
+      <span class="how-to-buy-icon">🤝</span>
+      <strong>4. استلم طلبك</strong>
+      <p>استلام شخصي من طرعان أو كفر كنا.</p>
+    </div>
+
+  </div>
+
+  <div class="how-to-buy-notice">
+    💵 الدفع نقداً فقط عند الاستلام الشخصي. لا يتوفر توصيل للمنازل أو دفع إلكتروني حالياً.
   </div>
 </section>
 
