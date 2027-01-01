@@ -548,11 +548,28 @@ header{background:var(--dark);color:white;padding:28px 0}
 }
 
 .payment-item {
-  background: #f5f8fa;
-  padding: 17px;
-  border-radius: 12px;
-  font-size: 14px;
+  background: #f0faf5;
+  border: 1px solid #d5eee1;
+  padding: 23px 18px;
+  border-radius: 14px;
+  font-size: 16px;
   text-align: center;
+  line-height: 1.8;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.payment-item strong {
+  display: block;
+  color: #13865b;
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.payment-item p {
+  color: #526174;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0;
 }
 
 /* FOOTER */
@@ -680,6 +697,19 @@ footer p{
     font-size: 15px;
     line-height: 1.9;
   }
+}
+  /* تنبيه الدفع والاستلام */
+.payment-notice {
+  margin-top: 18px;
+  padding: 15px;
+  background: #fff7e6;
+  border: 1px solid #f2d28b;
+  border-radius: 12px;
+  color: #805b16;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.8;
 }
 </style>
 </head>
@@ -887,23 +917,23 @@ footer p{
 <!-- PAYMENT -->
 <section class="container payment">
   <h2>💳 الدفع والاستلام</h2>
+
   <div class="payment-list">
+
     <div class="payment-item">
       <strong>💵 الدفع نقداً</strong>
-      <p>يمكنك الدفع كاش عند الاستلام الشخصي.</p>
+      <p>الدفع كاش عند استلام المنتج شخصياً.</p>
     </div>
+
     <div class="payment-item">
-      <strong>🏦 التحويل المالي</strong>
-      <p>يمكن الاتفاق على تحويل واضح بعد تأكيد الطلب.</p>
+      <strong>🤝 الاستلام الشخصي</strong>
+      <p>يمكنك استلام طلبك من طرعان أو كفر كنا.</p>
     </div>
-    <div class="payment-item">
-      <strong>📍 الاستلام الشخصي</strong>
-      <p>يتم تحديد مكان الاستلام بعد التواصل والتأكيد.</p>
-    </div>
-    <div class="payment-item">
-      <strong>🔒 خصوصية الدفع</strong>
-      <p>لا يوجد إدخال بطاقات Visa أو بوابة دفع داخل الموقع.</p>
-    </div>
+
+  </div>
+
+  <div class="payment-notice">
+    📢 حالياً لا يتوفر توصيل للمنازل أو دفع إلكتروني.
   </div>
 </section>
 
