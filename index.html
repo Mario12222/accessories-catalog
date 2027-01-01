@@ -301,9 +301,51 @@ header{background:var(--dark);color:white;padding:28px 0}
 }
 .catalog{padding:40px 0}
 .section-title{font-size:25px;margin-bottom:20px}
-.toolbar{
-  display:flex;flex-wrap:wrap;gap:12px;
-  margin-bottom:25px;justify-content:space-between
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.search-box {
+  width: 100%;
+}
+
+.search-box .search {
+  width: 100%;
+}
+
+.category-circles {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 35px;
+  flex-wrap: wrap;
+}
+
+.category-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+}
+  .category-circle.filter-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: var(--text);
+}
+
+.category-circle.filter-btn.active,
+.category-circle.filter-btn:hover {
+  background: transparent;
+  color: var(--text);
+  border-color: transparent;
 }
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .filter-btn{
@@ -1025,36 +1067,39 @@ footer p{
 <main class="container catalog">
   <h2 class="section-title">🛍️ كتالوج المنتجات</h2>
 
-  <div class="toolbar">
-   <div class="category-circles">
+<div class="toolbar">
 
-  <button class="category-circle filter-btn active" data-category="all">
-    <img
-      src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300"
-      alt="كل المنتجات">
-    <strong>كل المنتجات</strong>
-  </button>
+  <!-- البحث -->
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input
+      class="search"
+      type="search"
+      id="search"
+      placeholder="ابحث عن منتج..."
+      aria-label="البحث عن منتج">
+  </div>
 
-  <button class="category-circle filter-btn" data-category="scooter">
-    <img
-      src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=300"
-      alt="إكسسوارات سكوتر">
-    <strong>إكسسوارات سكوتر</strong>
-  </button>
+  <!-- التصنيفات -->
+  <div class="category-circles">
 
- <button class="category-circle filter-btn" data-category="office">
-    <img
-      src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=300"
-      alt="أجهزة ومكتب">
-    <strong>أجهزة ومكتب</strong>
-  </button>
+    <button class="category-circle filter-btn active" data-category="all" type="button">
+      <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300" alt="كل المنتجات">
+      <strong>كل المنتجات</strong>
+    </button>
 
-</div>
+    <button class="category-circle filter-btn" data-category="scooter" type="button">
+      <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=300" alt="إكسسوارات سكوتر">
+      <strong>إكسسوارات سكوتر</strong>
+    </button>
 
-   <div class="search-box">
-  <span class="search-icon">🔍</span>
-  <input class="search" type="search" id="search"
-    placeholder="ابحث عن منتج..." aria-label="البحث عن منتج">
+    <button class="category-circle filter-btn" data-category="office" type="button">
+      <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=300" alt="أجهزة ومكتب">
+      <strong>أجهزة ومكتب</strong>
+    </button>
+
+  </div>
+
 </div>
   </div>
   <!-- PRODUCT DETAILS -->
