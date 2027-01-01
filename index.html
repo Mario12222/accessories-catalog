@@ -237,6 +237,68 @@ header{background:var(--dark);color:white;padding:28px 0}
 }
 
 /* CATALOG */
+  /* CIRCULAR CATEGORIES */
+.category-circles {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 35px;
+  flex-wrap: wrap;
+  margin: 0 auto 28px;
+}
+
+.category-circle {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  color: var(--text);
+  width: 125px;
+}
+
+.category-circle img {
+  display: block;
+  width: 105px;
+  height: 105px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 3px 12px #17243a18;
+  margin: 0 auto 9px;
+  transition: .25s;
+}
+
+.category-circle strong {
+  display: block;
+  font-size: 14px;
+}
+
+.category-circle.active img,
+.category-circle:hover img {
+  border-color: var(--green);
+  transform: translateY(-3px);
+  box-shadow: 0 5px 16px #16a07835;
+}
+
+@media(max-width:600px) {
+  .category-circles {
+    gap: 18px;
+    justify-content: space-around;
+  }
+
+  .category-circle {
+    width: 100px;
+  }
+
+  .category-circle img {
+    width: 82px;
+    height: 82px;
+  }
+
+  .category-circle strong {
+    font-size: 12px;
+  }
+}
 .catalog{padding:40px 0}
 .section-title{font-size:25px;margin-bottom:20px}
 .toolbar{
@@ -964,11 +1026,30 @@ footer p{
   <h2 class="section-title">🛍️ كتالوج المنتجات</h2>
 
   <div class="toolbar">
-    <div class="filters">
-      <button class="filter-btn active" data-category="all">الكل</button>
-      <button class="filter-btn" data-category="scooter">إكسسوارات سكوتر</button>
-      <button class="filter-btn" data-category="office">أجهزة ومكتب</button>
-    </div>
+   <div class="category-circles">
+
+  <button class="category-circle filter-btn active" data-category="all">
+    <img
+      src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300"
+      alt="كل المنتجات">
+    <strong>كل المنتجات</strong>
+  </button>
+
+  <button class="category-circle filter-btn" data-category="scooter">
+    <img
+      src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=300"
+      alt="إكسسوارات سكوتر">
+    <strong>إكسسوارات سكوتر</strong>
+  </button>
+
+ <button class="category-circle filter-btn" data-category="office">
+    <img
+      src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=300"
+      alt="أجهزة ومكتب">
+    <strong>أجهزة ومكتب</strong>
+  </button>
+
+</div>
 
    <div class="search-box">
   <span class="search-icon">🔍</span>
